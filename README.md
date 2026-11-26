@@ -50,7 +50,7 @@ Prototüübi senised kontrollid ja ootel seadmekatsed on kirjas [arenduslogis](a
 
 ## Käivitamine
 
-Käivita projekti kaustas `aiandus`:
+Käivita hoidla juurkaustas:
 
 ```sh
 npm ci
