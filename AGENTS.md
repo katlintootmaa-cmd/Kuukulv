@@ -13,7 +13,7 @@ Kuukülv on Expo ja React Native'iga tehtud eestikeelne külvikalender Androidil
 
 ## Käsud ja koodistiil
 
-- Käivita käsud kaustas `aiandus`. Paigalda sõltuvused käsuga `npm ci`. Käivita äpp käsuga `npm start` ja veebivaade käsuga `npm run web`. Windowsi PowerShellis kasuta vajaduse korral `npm.cmd` ja `npx.cmd`.
+- Käivita käsud hoidla juurkaustas. Paigalda sõltuvused käsuga `npm ci`. Käivita äpp käsuga `npm start` ja veebivaade käsuga `npm run web`. Windowsi PowerShellis kasuta vajaduse korral `npm.cmd` ja `npx.cmd`.
 - Kontrolli muudatusi käskudega `npm run typecheck` ja `npm test`. Kasutajaliidese muudatust proovi ka veebivaates või Expo Go-s ning nimeta lõpetamisel teekonnad, mida seadmel ei proovitud.
 - Kasuta ühekordseid jutumärke, kahe tühikuga taanet ja lõpukomasid mitmerealistes loendites. Lisa lühike kommentaar ainult siis, kui arvutuse põhjus pole koodist näha.
 - Hoia külvisoovituse arvutus kasutajaliidesest sõltumatu ja deterministlik. Lisa uus arvutus faili `src/calendar.ts` või `src/garden.ts` ning kata see testiga.
