@@ -2,7 +2,7 @@
 
 ## 2026-11-29
 
-- Täpsustasin failis `AGENTS.md` kõigi agentide duplikaadikontrolli, Connextra pealkirju ja GitHubi jõudnud squash-commit’i kontrollimist. GitHubi ühendus lubas issue’sid otsida ja lükkas uue issue loomise tagasi õiguste puudumise tõttu.
+- Täpsustasin failis `AGENTS.md` kõigi agentide duplikaadikontrolli, Connextra pealkirju ja GitHubi jõudnud squash-commit’i kontrollimist. Ühtlustasin andmeanalüütiku veateate juhise AGENTS.md-ga ja kontrollisin TOML-i süntaksit. Kontrollisin avatud ja suletud issue’sid ning lõin `gh` abil [issue #1](https://github.com/katlintootmaa-cmd/Kuukulv/issues/1).
 
 ## 2026-11-26
 
