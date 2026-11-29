@@ -1,5 +1,9 @@
 # Kuukülvi arenduslogi
 
+## 2026-11-29
+
+- Täpsustasin failis `AGENTS.md` kõigi agentide duplikaadikontrolli, Connextra pealkirju ja GitHubi jõudnud squash-commit’i kontrollimist. GitHubi ühendus lubas issue’sid otsida ja lükkas uue issue loomise tagasi õiguste puudumise tõttu.
+
 ## 2026-11-26
 
 - Ühendasin GitHubi versiooni (lisakultuurid, istutuse tööviisid, kuufaasi valik ja andmekatvus, arenduslogi kaust, ümber nimetatud agendid) kohaliku tööga (kuupäevavorming `PP-KK-AAAA`, mulla prognoos, ilmapõhine külviaken, vaade „Aed“ ja oma kultuurid). Konfliktid lahendasin failides `App.tsx`, `src/calendar.ts`, `src/components.tsx`, `src/CareView.tsx`, `src/reminders.native.ts`, `tests/calendar.test.mts`, `README.md` ja `.gitignore`. Kohalikud logikirjed tõstsin sellesse faili.
