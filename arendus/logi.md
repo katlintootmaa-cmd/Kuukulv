@@ -1,5 +1,14 @@
 # Kuukülvi arenduslogi
 
+## 2026-11-29
+
+- Jätsin Expo seadistuses alles ainult Androidi. Eemaldasin iOS-i ja veebi käivituskäsud, veebi otsesõltuvused ning muude platvormide koodiharud. Androidi SQLite-salvestus ja teavitused on nüüd failides `src/storage.ts` ja `src/reminders.ts`. Uuendasin README-d ja agentide juhiseid. [Issue #2](https://github.com/katlintootmaa-cmd/Kuukulv/issues/2)
+- Tüübikontroll ja kõik 27 testi läbisid. Puhas `npm ci` paigaldas sõltuvused ilma veebipakettideta. Expo kõigi platvormide eksport lõi sellest paigaldusest ainult Androidi koodipaketi. Androidi seadmes ega emulaatoris äppi ei käivitanud.
+
+## 2026-11-29
+
+- Lisasin hoidla juurkausta eraldi projektiplaani `plaan.md`. Kontrollisin, et plaanis on kõik seitse nõutud jaotist, seitse kasutajafunktsiooni ja seitse valmisoleku kriteeriumi. Tüübikontroll ja kõik 27 automaattesti läbisid.
+
 ## 2026-11-26
 
 - Ühendasin GitHubi versiooni (lisakultuurid, istutuse tööviisid, kuufaasi valik ja andmekatvus, arenduslogi kaust, ümber nimetatud agendid) kohaliku tööga (kuupäevavorming `PP-KK-AAAA`, mulla prognoos, ilmapõhine külviaken, vaade „Aed“ ja oma kultuurid). Konfliktid lahendasin failides `App.tsx`, `src/calendar.ts`, `src/components.tsx`, `src/CareView.tsx`, `src/reminders.native.ts`, `tests/calendar.test.mts`, `README.md` ja `.gitignore`. Kohalikud logikirjed tõstsin sellesse faili.

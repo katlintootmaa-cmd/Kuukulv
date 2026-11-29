@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef, type React
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Crypto from 'expo-crypto';
 import { StatusBar } from 'expo-status-bar';
-import { AccessibilityInfo, ActivityIndicator, AppState, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, AppState, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { CareView } from './src/CareView';
 import { CARE_TRADITION } from './src/care';
@@ -116,9 +116,7 @@ function DayDetails({ day, crop, showWindow = false }: { day: Day; crop: Crop; s
 }
 
 function focusControl(control: PressableHandle | null) {
-  if (!control) return;
-  if (Platform.OS === 'web') control.focus();
-  else AccessibilityInfo.sendAccessibilityEvent(control, 'focus');
+  if (control) AccessibilityInfo.sendAccessibilityEvent(control, 'focus');
 }
 
 const forecastWeekday = new Intl.DateTimeFormat('et-EE', { weekday: 'narrow', timeZone: 'UTC' });
@@ -417,7 +415,7 @@ function AppContent() {
 
   function dismissDayDetails() {
     setDetailDay(undefined);
-    if (Platform.OS !== 'ios') requestAnimationFrame(() => focusControl(detailsTrigger.current));
+    requestAnimationFrame(() => focusControl(detailsTrigger.current));
   }
 
   return <SafeAreaView style={s.safe}>
@@ -627,9 +625,9 @@ function AppContent() {
         </Pressable>)}
       </View>
       <Modal visible={detailDay !== undefined} transparent onRequestClose={dismissDayDetails}
-        onShow={() => focusControl(closeDetails.current)} onDismiss={() => focusControl(detailsTrigger.current)}>
+        onShow={() => focusControl(closeDetails.current)}>
         {detailDay && <View style={s.overlay}>
-          <View style={s.modal} accessibilityViewIsModal>
+          <View style={s.modal}>
             <ScrollView contentContainerStyle={s.modalContent}>
               <Pressable ref={closeDetails} accessibilityRole="button" style={s.button} onPress={dismissDayDetails}>
                 <Text style={s.buttonText}>Tagasi kalendrisse</Text>
