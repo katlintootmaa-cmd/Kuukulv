@@ -1,5 +1,9 @@
 # Kuukülvi arenduslogi
 
+## 2026-11-29
+
+- Lisasin hoidla juurkausta eraldi projektiplaani `plaan.md`. Kontrollisin, et plaanis on kõik seitse nõutud jaotist, seitse kasutajafunktsiooni ja seitse valmisoleku kriteeriumi. Tüübikontroll ja kõik 27 automaattesti läbisid. [Issue #3](https://github.com/katlintootmaa-cmd/Kuukulv/issues/3)
+
 ## 2026-11-26
 
 - Ühendasin GitHubi versiooni (lisakultuurid, istutuse tööviisid, kuufaasi valik ja andmekatvus, arenduslogi kaust, ümber nimetatud agendid) kohaliku tööga (kuupäevavorming `PP-KK-AAAA`, mulla prognoos, ilmapõhine külviaken, vaade „Aed“ ja oma kultuurid). Konfliktid lahendasin failides `App.tsx`, `src/calendar.ts`, `src/components.tsx`, `src/CareView.tsx`, `src/reminders.native.ts`, `tests/calendar.test.mts`, `README.md` ja `.gitignore`. Kohalikud logikirjed tõstsin sellesse faili.
