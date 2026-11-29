@@ -39,8 +39,9 @@ Kuukülv on Expo ja React Native'iga tehtud eestikeelne külvikalender Androidil
 
 ## GitHubi töövoog
 
-- Enne äpi muutmist loo GitHubi issue, mis selgitab muudatust ja selle vajadust. Lisa kontrollitavate vastuvõtukriteeriumide kontrollnimekiri. Funktsiooni ja muu töö pealkiri on kujul `<Rollina> soovin <funktsiooni>, et <kasu>`, näiteks `Koduaednikuna soovin näha kolme järgmist sobivat vahemikku, et külvi planeerida`.
-- Vea korral kasuta silti `bug` ja lühikest probleemi kirjeldavat pealkirja. Lisa:
+- Need reeglid kehtivad kõigile projekti agentidele. Otsi enne töö alustamist GitHubist avatud ja suletud issue’sid funktsiooni, sümptomi ja täpse veateate järgi. Kasuta sobivat olemasolevat issue’t. Korduva vea puhul viita varasemale issue’le.
+- Kui sobivat issue’t pole, loo GitHubi issue, mis selgitab muudatust ja selle vajadust. Lisa kontrollitavate vastuvõtukriteeriumide kontrollnimekiri. Kõigi issue’de pealkiri kasutab Connextra kuju `<Rollina> soovin <funktsiooni>, et <kasu>`, näiteks `Koduaednikuna soovin näha kolme järgmist sobivat vahemikku, et külvi planeerida`.
+- Vea korral lisa Connextra pealkirjaga issue’le silt `bug`. Lisa:
   - **Kordamise sammud.**
   - **Oodatud käitumine.**
   - **Tegelik käitumine:** mis juhtub selle asemel, koos täpse veateksti või väljundiga, kui see on olemas.
@@ -48,7 +49,7 @@ Kuukülv on Expo ja React Native'iga tehtud eestikeelne külvikalender Androidil
 - Vastuvõtukriteeriumid kehtivad ka vigade kohta. Sõnasta need jälgitava parandusena, näiteks „Ülaltoodud sammude järel näitab kuufaasi vaade kolme vahemikku“.
 - Projekt ei kasuta pull requeste. Tee töö issue järgi nimetatud funktsiooniharus, näiteks `feature/3-kuufaasi-vahemikud`. Viita commit'is issue numbrile. Alusta commit'i pealkirja eesliitega `Kuukülv:` ja jaota mitut funktsiooni puudutava commit'i kirjeldus funktsioonide kaupa.
 - Kui hooldaja kinnitab, et funktsioon on valmis, tee haru squash-merge harusse `main` ja push'i `main`. Ära tee merge'i omal algatusel ega enne seda kinnitust.
-- Pärast squash-merge'i harusse `main` sulge funktsiooni issue (`gh issue close <number>`) ja lisa sulgemiskommentaari squash-commit'i viide. Kustuta haru kohalikult (`git branch -D <haru>`) ja harust `origin`, kui see seal olemas on (`git push origin --delete <haru>`). Enne kustutamist kontrolli, et haru sisaldab ainult ühendatud tööd ja et ükski worktree seda ei kasuta. Hooldaja on need sammud ette heaks kiitnud, tee need ilma küsimata.
+- Pärast squash-merge'i kontrolli, et commit jõudis harusse `origin/main`. Kui issue on veel avatud, sulge see (`gh issue close <number>`) ja lisa sulgemiskommentaari squash-commit'i viide. Kustuta haru kohalikult (`git branch -D <haru>`) ja harust `origin`, kui see seal olemas on (`git push origin --delete <haru>`). Enne kustutamist kontrolli, et haru sisaldab ainult ühendatud tööd ja et ükski worktree seda ei kasuta. Hooldaja on need sammud ette heaks kiitnud, tee need ilma küsimata.
 - Hoia muudatused väikesed ja piiritletud. Ära lisa raamistikke, seadistusfaile ega abstraktsioonikihte, mida ülesanne ei vaja.
 - Ära lisa commit'i faile `märkmed.txt`, `dist/`, `.expo/` ega `node_modules/`. Vaata enne commit'i diff üle.
 
