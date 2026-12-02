@@ -4,7 +4,7 @@ import { Text, TextInput, View } from 'react-native';
 import { formatDay, parseDayInput, validDay, type Crop, type Day, type Method } from './calendar';
 import { Button, Choice, Sheet, Source } from './components';
 import {
-  CAUTION_SOURCE, COMPANION_SOURCE, ROTATION_SOURCE, SPACING_SOURCE, neighborAdvice,
+  CAUTION_SOURCE, COMPANION_SOURCE, ROTATION_SOURCE, SPACING_SOURCE, careCheckIntervals, neighborAdvice,
   plantFamilies, plantParts, plantProfile, plantingTasks, rotationConflicts, sameBed, taskLabels,
   type CustomCrop, type Garden, type PlantFamily, type PlantPart, type Planting,
 } from './garden';
@@ -242,6 +242,7 @@ export function GardenView({ crops, crop, children, garden, ready, today, save, 
       const plant = crops.find(({ id }) => id === planting.cropId);
       if (!plant) return null;
       const tasks = plantingTasks(planting, plant);
+      const intervals = careCheckIntervals(plant);
       const conflicts = rotationConflicts(plantings, planting, plant, crops);
       return <View key={planting.id} style={s.card}>
         <Text style={s.strong}>{planting.bed} · {plant.name}</Text>
@@ -260,7 +261,8 @@ export function GardenView({ crops, crop, children, garden, ready, today, save, 
           <Button title="Loobu" onPress={() => setDeleting(undefined)} />
         </View>}
         {active === planting.id && <>
-          <Text style={s.small}>Kuupäevad on orienteeruvad. Lähtu mulla niiskusest, taime arengust ja sordist.</Text>
+          <Text style={s.small}>Kastmisvajaduse kontroll iga {intervals.water} päeva järel ja väetamisvajaduse kontroll iga {intervals.feed} päeva järel kuni saagiküpsuse kontrollini.</Text>
+          <Text style={s.small}>Kuupäevad on orienteeruvad. Palava ilmaga ja pottides kontrolli niiskust sagedamini. Väetamisel järgi pakendijuhist.</Text>
           {tasks.map((task) => <View key={task.id} style={s.between}>
             <Text style={[s.body, s.grow]}>{formatDay(task.day)} · {taskLabels[task.kind]}{task.done ? ' · tehtud' : ''}</Text>
             <Button title={task.done ? 'Taasta' : 'Märgi tehtuks'} onPress={() => {

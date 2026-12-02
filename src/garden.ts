@@ -91,12 +91,23 @@ export const taskLabels = {
 } as const;
 export type GardenTaskKind = keyof typeof taskLabels;
 
+export function careCheckIntervals({ method }: Crop) {
+  return { water: method === 'outdoor' || method === 'outdoor-plant' ? 7 : 3, feed: 14 };
+}
+
 export function plantingTasks(planting: Planting, crop: Crop) {
   const profile = plantProfile(crop);
   const checks: [GardenTaskKind, number][] = [
     ['water', 0], ['feed', profile.feedAfter], ['harvest', profile.harvestAfter],
   ];
   if (profile.thinAfter !== undefined) checks.push(['thin', profile.thinAfter]);
+  const intervals = careCheckIntervals(crop);
+  for (let offset = intervals.water; offset < profile.harvestAfter; offset += intervals.water) {
+    checks.push(['water', offset]);
+  }
+  for (let offset = profile.feedAfter + intervals.feed; offset < profile.harvestAfter; offset += intervals.feed) {
+    checks.push(['feed', offset]);
+  }
   return checks.map(([kind, offset]) => {
     const day = addDays(planting.day, offset);
     const id = `${kind}:${day}`;

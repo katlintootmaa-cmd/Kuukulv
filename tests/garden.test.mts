@@ -38,10 +38,25 @@ test('rotation compares crop families within two seasons in the same named bed',
 test('planting dates generate the right care tasks across years and preserve completion by task date', () => {
   const planting = { id: '1', cropId: radish.id, bed: 'Peenar 1', day: '2027-12-31', completed: ['water:2027-12-31'] };
   assert.deepEqual(plantingTasks(planting, radish).map(({ kind, day, done }) => [kind, day, done]), [
-    ['water', '2027-12-31', true], ['thin', '2028-01-10', false], ['feed', '2028-01-14', false],
+    ['water', '2027-12-31', true], ['water', '2028-01-07', false], ['thin', '2028-01-10', false],
+    ['feed', '2028-01-14', false], ['water', '2028-01-14', false], ['water', '2028-01-21', false],
     ['harvest', '2028-01-28', false],
   ]);
   assert.equal(plantingTasks(planting, CROPS[4]).some(({ kind }) => kind === 'thin'), false);
+});
+
+test('greenhouse water and feeding checks repeat independently until the harvest check', () => {
+  const crop = CROPS.find(({ id }) => id === 'tomat-kasvuhoone')!;
+  const planting = { id: '2', cropId: crop.id, bed: 'Kasvuhoone', day: '2028-01-01', completed: ['feed:2028-01-29'] };
+  const tasks = plantingTasks(planting, crop);
+  assert.deepEqual(tasks.filter(({ kind }) => kind === 'water').slice(0, 3).map(({ day }) => day), [
+    '2028-01-01', '2028-01-04', '2028-01-07',
+  ]);
+  assert.deepEqual(tasks.filter(({ kind }) => kind === 'feed').map(({ day, done }) => [day, done]), [
+    ['2028-01-15', false], ['2028-01-29', true], ['2028-02-12', false], ['2028-02-26', false],
+  ]);
+  assert.equal(tasks.at(-1)?.kind, 'harvest');
+  assert.equal(tasks.at(-1)?.day, '2028-03-06');
 });
 
 
