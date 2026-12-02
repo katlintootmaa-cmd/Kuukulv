@@ -25,7 +25,7 @@ Kuukülv on koduaednikule, kes kasvatab köögivilju aias, rõdul või kasvuhoon
 
 ## Tehnoloogiad
 
-Kirjutan äppi TypeScriptis ning kasutan React Native'i ja Expot, et sama koodibaas töötaks Androidis, iOS-is ja veebis. Mobiilis salvestab SQLite külviplaanid, päevikukirjed ja viimati laaditud prognoosi. Meeldetuletusi ajastab `expo-notifications`. Külviaknad ja kuufaasid on äpiga kaasas. Kuufaaside andmed pärinevad [US Naval Observatorylt](https://aa.usno.navy.mil/data/MoonPhases) ning asulaotsing ja ilmaprognoos [Open-Meteolt](https://open-meteo.com/).
+Kuukülv on Androidi äpp, mille ainus programmeerimiskeel on TypeScript. Kasutajaliides kasutab React Native'i ning Expo pakub käivitus- ja ehitustööriistu. SQLite salvestab külviplaanid, päevikukirjed ja viimati laaditud prognoosi. Meeldetuletusi ajastab `expo-notifications`. Külviaknad ja kuufaasid on äpiga kaasas. Kuufaaside andmed pärinevad [US Naval Observatorylt](https://aa.usno.navy.mil/data/MoonPhases) ning asulaotsing ja ilmaprognoos [Open-Meteolt](https://open-meteo.com/).
 
 ## Teostusplaan
 
@@ -33,11 +33,11 @@ Kirjutan äppi TypeScriptis ning kasutan React Native'i ja Expot, et sama koodib
 2. Ehitan kalendri ja külviviisi filtri ning lisan päeva vaatesse selgituse, miks äpp seda päeva kuufaasi järgi soovitab.
 3. Lisan külviplaanid, päeviku ja telefonis ajastatavad meeldetuletused. Plaanid ja päevik salvestan kohapeal, et neid saaks kasutada ka internetita.
 4. Ühendan asulaotsingu ja ilmaprognoosi ning lisan hooldusjuhised ja väetamiskalkulaatori.
-5. Kontrollin külviakende piire, Eesti ajavööndit ja seda, kuidas äpp võrguvea korral käitub. Päevikut proovin lennurežiimis ning meeldetuletusi Androidi ja iOS-i seadmetel.
+5. Kontrollin külviakende piire, Eesti ajavööndit ja seda, kuidas äpp võrguvea korral käitub. Päevikut proovin lennurežiimis ning meeldetuletusi Androidi seadmel.
 
 ## Millal äpp on valmis
 
-- Äpp käivitub Androidil ja iOS-il ning põhivaated on eestikeelsed.
+- Äpp käivitub Androidil ning põhivaated on eestikeelsed.
 - Külvi- ja istutusaegadel on allikaviide. Tööviisi filter kuvab vastavad kultuurid. Kõik külvi- ja ettekasvatussoovitused jäävad töö ajavahemikku ja vastavad valitud kuufaasile. Puuduvate kuufaasiandmete korral jääb ajavahemik nähtavale.
 - Valitud kuufaasi kuupäevad vastavad US Naval Observatory andmetele Eesti ajavööndis, sh kuupäevavahetuse lähedal.
 - Külviplaani saab salvestada ja tehtuks märkida tegeliku külvikuupäevaga. Sort ja märkmed säilivad ning päevikukirje on alles ka pärast äpi taaskäivitamist. Kalendri ja päeviku põhitoimingud töötavad lennurežiimis.
@@ -57,7 +57,7 @@ npm ci
 npm start
 ```
 
-Ava Expo QR-kood Androidi või iOS-i telefonis projektiga ühilduva Expo Go versiooniga. Brauseris proovimiseks käivita `npm run web`. Veebivaade salvestab päeviku brauserisse. Telefoniteavitusi saab proovida mobiiliäpis. Asulaotsing ja prognoosi uuendamine vajavad internetiühendust.
+Skanni Expo QR-kood Androidi telefonis projektiga ühilduva Expo Go versiooniga. Androidi emulaatoris käivitamiseks kasuta `npm run android`. Asulaotsing ja prognoosi uuendamine vajavad internetiühendust.
 
 Tüübikontrolli käivitab `npm run typecheck` ja testid käivitab `npm test`.
 
