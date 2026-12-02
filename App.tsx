@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { createElement, useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Crypto from 'expo-crypto';
 import { StatusBar } from 'expo-status-bar';
@@ -418,8 +418,8 @@ function AppContent() {
     </Text>}
   </>;
 
-  return <SafeAreaView style={[s.safe, Platform.OS === 'web' && s.webScrollRegion]}>
-    <View style={[s.shell, Platform.OS === 'web' && s.webScrollRegion]}>
+  return <SafeAreaView style={s.safe}>
+    <View style={s.shell}>
       <View style={s.header}>
         <View style={s.row}>
           <View style={s.logo}><Ionicons name="leaf-outline" size={20} color={color.leaf} /></View>
@@ -427,9 +427,7 @@ function AppContent() {
         </View>
         <Text style={[s.small, { textAlign: 'right', flexShrink: 1 }]}>{formatDay(today)}</Text>
       </View>
-      <ScrollView key={tab === 'journal' ? journalKind : tab}
-        style={Platform.OS === 'web' ? s.webScrollRegion : undefined}
-        contentContainerStyle={s.page} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={Platform.OS === 'web'}>
+      <PageScroll key={tab === 'journal' ? journalKind : tab}>
         {!!notice && <View style={[s.card, s.between]}>
           <Text accessibilityLiveRegion="polite" style={[s.body, s.grow]}>{notice}</Text>
           <IconButton label="Sulge teade" icon="close" onPress={() => setNotice('')} />
@@ -613,7 +611,7 @@ function AppContent() {
             </View>;
           })}
         </>}
-      </ScrollView>
+      </PageScroll>
       <View style={s.nav}>
         {tabs.map(({ id, name, icon }) => <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: tab === id }}
           onPress={() => {
@@ -649,9 +647,26 @@ function AppContent() {
   </SafeAreaView>;
 }
 
+function PageScroll({ children }: { children: ReactNode }) {
+  if (Platform.OS === 'web') {
+    return createElement('main', {
+      'aria-label': 'Kuukülvi sisu',
+      tabIndex: 0,
+      style: { flex: '1 1 0', minHeight: 0, overflowY: 'auto', overflowX: 'hidden' },
+    }, <View style={s.page}>{children}</View>);
+  }
+
+  return <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    {children}
+  </ScrollView>;
+}
+
 export default function App() {
-  return <SafeAreaProvider style={Platform.OS === 'web' ? s.webViewport : undefined}>
+  const app = <SafeAreaProvider>
     <StatusBar style="dark" />
     <AppContent />
   </SafeAreaProvider>;
+  return Platform.OS === 'web'
+    ? createElement('div', { style: { display: 'flex', flexDirection: 'column', height: '100dvh', width: '100%' } }, app)
+    : app;
 }
