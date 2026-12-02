@@ -410,8 +410,8 @@ function AppContent() {
     requestAnimationFrame(() => focusControl(detailsTrigger.current));
   }
 
-  return <SafeAreaView style={s.safe}>
-    <View style={s.shell}>
+  return <SafeAreaView style={[s.safe, Platform.OS === 'web' && s.webScrollRegion]}>
+    <View style={[s.shell, Platform.OS === 'web' && s.webScrollRegion]}>
       <View style={s.header}>
         <View style={s.row}>
           <View style={s.logo}><Ionicons name="leaf-outline" size={20} color={color.leaf} /></View>
@@ -419,7 +419,9 @@ function AppContent() {
         </View>
         <Text style={[s.small, { textAlign: 'right', flexShrink: 1 }]}>{formatDay(today)}</Text>
       </View>
-      <ScrollView key={tab === 'journal' ? journalKind : tab} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <ScrollView key={tab === 'journal' ? journalKind : tab}
+        style={Platform.OS === 'web' ? s.webScrollRegion : undefined}
+        contentContainerStyle={s.page} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={Platform.OS === 'web'}>
         {!!notice && <View style={[s.card, s.between]}>
           <Text accessibilityLiveRegion="polite" style={[s.body, s.grow]}>{notice}</Text>
           <IconButton label="Sulge teade" icon="close" onPress={() => setNotice('')} />
@@ -642,5 +644,8 @@ function AppContent() {
 }
 
 export default function App() {
-  return <SafeAreaProvider><StatusBar style="dark" /><AppContent /></SafeAreaProvider>;
+  return <SafeAreaProvider style={Platform.OS === 'web' ? s.webViewport : undefined}>
+    <StatusBar style="dark" />
+    <AppContent />
+  </SafeAreaProvider>;
 }

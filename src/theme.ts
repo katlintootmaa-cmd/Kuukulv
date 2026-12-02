@@ -10,6 +10,8 @@ const serif = Platform.select({ web: 'Georgia, serif', default: 'serif' });
 
 export const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: color.background },
+  webViewport: { height: '100%', minHeight: 0 },
+  webScrollRegion: { flex: 1, minHeight: 0 },
   shell: { flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' },
   header: { paddingHorizontal: 22, minHeight: 65, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   wordmark: { fontFamily: serif, color: color.text, fontSize: 28, letterSpacing: -1.2, fontWeight: '700' },
