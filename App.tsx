@@ -6,11 +6,12 @@ import { AccessibilityInfo, ActivityIndicator, AppState, Modal, Platform, Pressa
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { CareView } from './src/CareView';
 import { CARE_TRADITION } from './src/care';
+import { CropPicker } from './src/CropPicker';
 import { ForecastWindow, type ForecastSite } from './src/ForecastWindow';
 import { GardenView, GreenhouseForm } from './src/GardenView';
 import {
   CROPS, LUNAR_PERIOD_NAME, METHOD, PHASE_NAMES, TIME_ZONE, TRADITION, USNO, changeMonth, formatDay, inSeason, localDay,
-  calendarSeason, cropChoice, isPlanting, lunarPeriod, monthGrid, moonEvent, nextWindow, recommended, sowingWindow, sowingWindowCoverage, tallinnTime, upcomingLunarRanges, withSowingPeriod, type Crop, type Day, type LunarPeriod,
+  calendarSeason, isPlanting, lunarPeriod, monthGrid, moonEvent, nextWindow, recommended, sowingWindow, sowingWindowCoverage, tallinnTime, upcomingLunarRanges, withSowingPeriod, type Crop, type Day, type LunarPeriod,
 } from './src/calendar';
 import { Button, Choice, EntryEditor, IconButton, PlacePicker, Source, WeatherDay, degrees, weatherIcon, type EditorRequest, type Icon } from './src/components';
 import { emptyGarden, plantingTasks, taskLabels, type Garden } from './src/garden';
@@ -30,14 +31,7 @@ const tabs = [
 ] as const;
 type Tab = typeof tabs[number]['id'];
 const journalTabs = [{ id: 'done', name: 'Tehtud tööd' }, { id: 'planned', name: 'Plaanid' }] as const;
-const filters = [
-  ['all', 'Kõik'], ['outdoor', 'Avamaale külv'], ['indoors', 'Ettekasvatus'],
-  ['greenhouse-sow', 'Kasvuhoonesse külv'], ['greenhouse-plant', 'Kasvuhoonesse istutamine'],
-  ['outdoor-plant', 'Avamaale istutamine'],
-] as const;
-type CropFilter = typeof filters[number][0];
-const matchesFilter = (crop: Crop, filter: CropFilter) => filter === 'all' || crop.method === filter;
-const availableFilters = filters.filter(([filter]) => CROPS.some((crop) => matchesFilter(crop, filter)));
+const todayFilters = [['all', 'Kõik'], ...Object.entries(METHOD)] as const;
 const moonGlyph: Record<string, string> = { 'New Moon': '○', 'First Quarter': '◑', 'Full Moon': '●', 'Last Quarter': '◐' };
 const weekdayName = new Intl.DateTimeFormat('et-EE', { weekday: 'long', timeZone: 'UTC' });
 const fullDay = (day: Day) => `${weekdayName.format(new Date(day))}, ${formatDay(day)}`;
@@ -225,9 +219,9 @@ function AppContent() {
   const nextDayTrigger = useRef<PressableHandle>(null);
   const closeDetails = useRef<PressableHandle>(null);
   const [selectedCrop, setCrop] = useState(CROPS[0]);
+  const [todayFilter, setTodayFilter] = useState('all');
   const [sowingPreference, setSowingPreference] = useState<SowingPreference>('default');
   const crop = withSowingPreference(selectedCrop);
-  const [method, setMethod] = useState<CropFilter>('all');
   const [entries, setEntries] = useState<Entry[]>([]);
   const [ready, setReady] = useState(false);
   const [garden, setGarden] = useState(emptyGarden);
@@ -286,10 +280,7 @@ function AppContent() {
   }, [ready, gardenReady, sync]);
 
   function openDay(date: Day, selectedCrop?: Crop) {
-    if (selectedCrop) {
-      setCrop(selectedCrop);
-      if (!matchesFilter(selectedCrop, method)) setMethod('all');
-    }
+    if (selectedCrop) setCrop(selectedCrop);
     setCalendarView('calendar');
     setDay(date);
     setTab('calendar');
@@ -297,13 +288,6 @@ function AppContent() {
 
   function withSowingPreference(item: Crop): Crop {
     return withSowingPeriod(item, sowingPreference === 'default' ? undefined : sowingPreference);
-  }
-
-  function selectCalendarFilter(filter: CropFilter) {
-    setMethod(filter);
-    if (matchesFilter(crop, filter)) return;
-    const first = crops.find((item) => matchesFilter(item, filter));
-    if (first) setCrop(first);
   }
 
   function selectJournalKind(kind: Entry['kind']) {
@@ -389,10 +373,10 @@ function AppContent() {
     }
   }
 
-  const filtered = crops.filter((item) => matchesFilter(item, method));
-  const activeCrops = filtered.filter((item) => inSeason(item, today));
-  const cropsForDay = filtered.filter((item) => inSeason(item, day));
-  const upcoming = filtered.map((item) => ({ crop: item, start: nextWindow(item, today).start }))
+  const todayCrops = crops.filter(({ method }) => todayFilter === 'all' || method === todayFilter);
+  const activeCrops = todayCrops.filter((item) => inSeason(item, today));
+  const cropsForDay = crops.filter((item) => inSeason(item, day));
+  const upcoming = todayCrops.map((item) => ({ crop: item, start: nextWindow(item, today).start }))
     .sort((a, b) => a.start.localeCompare(b.start));
   const selectedWeather = weather.forecast?.days.find((item) => item.day === day && day >= today);
   const calendarYear = day.slice(0, 4);
@@ -439,7 +423,7 @@ function AppContent() {
           {place ? <WeatherCard place={place} currentDay={today} selectDay={openDay} choosePlace={() => setChoosingPlace(true)} weather={weather} /> : <ActivityIndicator color={color.green} />}
           <View style={s.section}>
             <Text accessibilityRole="header" style={s.subheading}>Mida täna külvata või istutada?</Text>
-            <Choice value={method} options={availableFilters} onChange={selectCalendarFilter} />
+            <Choice value={todayFilter} options={todayFilters} onChange={setTodayFilter} />
             {activeCrops.length ? <View style={s.card}>{activeCrops.map((item) => <CropRow key={item.id} crop={item}
               detail={`${METHOD[item.method]}${recommended(withSowingPreference(item), today) ? ' · kuu järgi soovitatud' : ''}`} onPress={() => openDay(today, item)} />)}</View>
               : <Text style={s.small}>Täna ei ole valitud tööde aeg.</Text>}
@@ -456,10 +440,7 @@ function AppContent() {
             <Text accessibilityRole="header" style={[s.heading, s.grow]}>Külvikalender</Text>
             <Button title="Täna" onPress={() => setDay(today)} />
           </View>
-          <Choice value={method} options={availableFilters} onChange={selectCalendarFilter} />
-          <Choice value={crop.id} options={filtered.map(cropChoice)} onChange={(id) => {
-            setCrop(filtered.find((item) => item.id === id) ?? selectedCrop);
-          }} />
+          <CropPicker crop={selectedCrop} crops={crops} select={setCrop} />
           <View style={s.card}>
             <Text accessibilityRole="header" style={s.subheading}>{crop.name} · {METHOD[crop.method]}</Text>
             {!planting && crop.lunar && <>
@@ -568,10 +549,8 @@ function AppContent() {
             <Button title="Ava aed" onPress={() => { setPlantingDay(undefined); setTab('garden'); }} />
           </View>}
         </>}
-        {tab === 'care' && <CareView crop={selectedCrop} crops={crops} setCrop={(item) => {
-          setCrop(item);
-          if (!matchesFilter(item, method)) setMethod('all');
-        }} day={day} today={today} selectDay={setDay} openCalendar={() => setTab('calendar')} />}
+        {tab === 'care' && <CareView crop={selectedCrop} crops={crops} setCrop={setCrop}
+          day={day} today={today} selectDay={setDay} openCalendar={() => setTab('calendar')} />}
         {tab === 'garden' && <GardenView crops={crops} crop={crop} selectCrop={setCrop} garden={garden} ready={gardenReady} today={today}
           save={saveGarden} openGreenhouse={() => setGreenhouseEditor(true)} initialDay={plantingDay} />}
         {tab === 'journal' && <>

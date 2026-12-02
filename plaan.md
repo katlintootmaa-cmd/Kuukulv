@@ -14,7 +14,7 @@ Kuukülv aitab koduaednikul otsustada, millal köögivilju Eesti oludes külvata
 
 ## 4. Funktsionaalsus
 
-1. **Külvikalender.** Kasutaja valib taime ja tööviisi ning vaatab otsekülvi, ettekasvatuse või istutamise ajavahemikku koos allikaviitega.
+1. **Külvikalender.** Kasutaja valib kolmest rippmenüüst kultuuri, kasvukoha ja töö ning vaatab külvi, ettekülvi või istutamise ajavahemikku koos allikaviitega.
 2. **Kuufaaside järgi otsimine.** Kasutaja vaatab valitud kuupäeva kuufaasi või valib kasvava või kahaneva kuu, et näha kuni kolme järgmist sobivat vahemikku taime külvi- või istutusaja sees.
 3. **Külviplaan ja meeldetuletus.** Kasutaja salvestab plaani kindlaks päevaks või ajavahemikuks ning saab sisse lülitada telefoni meeldetuletuse.
 4. **Külvipäevik.** Kasutaja märgib plaani tehtuks või lisab varasema külvi koos tegeliku kuupäeva, sordi ja märkmetega.

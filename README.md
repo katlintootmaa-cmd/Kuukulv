@@ -38,7 +38,7 @@ Kuukülv töötab Androidis ja veebis ühise TypeScripti koodibaasiga. Kasutajal
 ## Millal äpp on valmis
 
 - Äpp käivitub Androidis ja veebis ning põhivaated on eestikeelsed.
-- Külvi- ja istutusaegadel on allikaviide. Tööviisi filter kuvab vastavad kultuurid. Kõik külvi- ja ettekasvatussoovitused jäävad töö ajavahemikku ja vastavad valitud kuufaasile. Puuduvate kuufaasiandmete korral jääb ajavahemik nähtavale.
+- Külvi- ja istutusaegadel on allikaviide. Kalendris saab valida eraldi kultuuri, kasvukoha ja töö. Kõik külvi- ja ettekasvatussoovitused jäävad töö ajavahemikku ja vastavad valitud kuufaasile. Puuduvate kuufaasiandmete korral jääb ajavahemik nähtavale.
 - Valitud kuufaasi kuupäevad vastavad US Naval Observatory andmetele Eesti ajavööndis, sh kuupäevavahetuse lähedal.
 - Külviplaani saab salvestada ja tehtuks märkida tegeliku külvikuupäevaga. Sort ja märkmed säilivad ning päevikukirje on alles ka pärast äpi taaskäivitamist. Kalendri ja päeviku põhitoimingud töötavad lennurežiimis.
 - Teavitusloa korral saabub valitud kuupäeval või külviperioodi alguspäeval üks meeldetuletus kell 9.00 Eesti aja järgi. Kuupäeva muutmisel ajastatakse see ümber ning kirje kustutamisel või tehtuks märkimisel tühistatakse.
