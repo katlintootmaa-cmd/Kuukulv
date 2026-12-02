@@ -15,6 +15,7 @@
 - Korrastasin veebi kujunduse. Laias vaates on külgmenüü, töölaud kahe veeruga ja filtrid kõrvuti. Kitsas vaates on alumine navigeerimine ja üheveeruline sisu. Kontrollisin Edge’is 1440 ja 390 piksli laiust paigutust, kalendri kerimist ning kitsal ekraanil kõigi viie menüünupu nähtavust. Tüübikontroll, 27 testi ning Androidi ja veebi eksport ilma Hermese baitkoodita läbisid. GitHubi issue loomine tagastas HTTP 403.
 - Lisasin vaatesse „Minu aed“ Kalendri ja Hooldusega ühised tähestikulised rippmenüüd. Edge’is kontrollisin kultuuri valimist, vasteteta filtrit, istutuse lisamise nupu kättesaadavust ja filtrite püsimist vaadete vahel. Tüübikontroll, 27 testi ning Androidi ja veebi eksport ilma Hermese baitkoodita läbisid. GitHubi issue loomine tagastas HTTP 403.
 - Lisasin aia hooldustöödele korduvad kastmis- ja väetamisvajaduse kontrollid kuni saagiküpsuse kontrollini. Kalendri päevatööd kasutavad sama ajakava. Olemasolevad tehtud märked säilivad. Edge’is kontrollisin kasvuhoone ajakava ja korduva kontrolli salvestamist. Tüübikontroll, 28 testi ning Androidi ja veebi eksport ilma Hermese baitkoodita läbisid. GitHubi issue loomine tagastas HTTP 403.
+- Sidusin „Täna“ välitööde soovitused tavapärase külviaknaga ja valitud asula õhu- ning mullaprognoosiga. Järgmised soovitused piirduvad prognoosiperioodiga. Edge’is läbisid leebe ja öökülmaga kevadpäeva ning talvepäeva näidisstsenaariumid. Tüübikontroll, 29 testi ning Androidi ja veebi eksport ilma Hermese baitkoodita läbisid. GitHubi veateate loomine tagastas HTTP 403.
 
 ## 2026-11-29
 
