@@ -2,26 +2,27 @@ import { createElement, useCallback, useEffect, useRef, useState, type Component
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Crypto from 'expo-crypto';
 import { StatusBar } from 'expo-status-bar';
-import { AccessibilityInfo, ActivityIndicator, AppState, Modal, Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, AppState, Modal, Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { CareView } from './src/CareView';
 import { CARE_TRADITION } from './src/care';
 import { CropPicker, allCropFilters, matchesCropFilters } from './src/CropPicker';
 import { ForecastWindow, type ForecastSite } from './src/ForecastWindow';
 import { GardenView, GreenhouseForm } from './src/GardenView';
+import { TodayView } from './src/TodayView';
 import {
-  CROPS, LUNAR_PERIOD_NAME, METHOD, PHASE_NAMES, TIME_ZONE, TRADITION, USNO, changeMonth, formatDay, inSeason, localDay,
+  CROPS, LUNAR_PERIOD_NAME, METHOD, PHASE_NAMES, TIME_ZONE, TRADITION, USNO, changeMonth, formatDay, fullDay, inSeason, localDay,
   calendarSeason, isPlanting, lunarPeriod, monthGrid, moonEvent, recommended, sowingWindow, sowingWindowCoverage, tallinnTime, upcomingLunarRanges, withSowingPeriod, type Crop, type Day, type LunarPeriod,
 } from './src/calendar';
-import { Button, Choice, EntryEditor, IconButton, PlacePicker, Source, WeatherDay, degrees, weatherIcon, type EditorRequest, type Icon } from './src/components';
-import { emptyGarden, growingSiteFor, plantingTasks, regionalSowingFit, taskLabels, type Garden } from './src/garden';
+import { Button, Choice, CropRow, EntryEditor, IconButton, PlacePicker, Source, WeatherDay, type EditorRequest, type Icon } from './src/components';
+import { emptyGarden, growingSiteFor, plantingTasks, taskLabels, type Garden } from './src/garden';
 import type { Entry } from './src/journal';
 import { readJournal, removeJournalEntry, saveJournalEntry, subscribeJournal } from './src/journalStorage';
 import { enableReminders, syncReminders } from './src/reminders';
 import { read, write } from './src/storage';
 import { color, s } from './src/theme';
 import { useWeather } from './src/useWeather';
-import { DEFAULT_PLACE, WEATHER_SOURCE, weatherLabel, type Place } from './src/weather';
+import { DEFAULT_PLACE, type Place } from './src/weather';
 
 const tabs = [
   { id: 'today', name: 'Täna', icon: 'sunny-outline' },
@@ -32,10 +33,7 @@ const tabs = [
 ] as const;
 type Tab = typeof tabs[number]['id'];
 const journalTabs = [{ id: 'done', name: 'Tehtud tööd' }, { id: 'planned', name: 'Plaanid' }] as const;
-const todayFilters = [['all', 'Kõik'], ...Object.entries(METHOD)] as const;
 const moonGlyph: Record<string, string> = { 'New Moon': '○', 'First Quarter': '◑', 'Full Moon': '●', 'Last Quarter': '◐' };
-const weekdayName = new Intl.DateTimeFormat('et-EE', { weekday: 'long', timeZone: 'UTC' });
-const fullDay = (day: Day) => `${weekdayName.format(new Date(day))}, ${formatDay(day)}`;
 const monthOn = ['jaanuaril', 'veebruaril', 'märtsil', 'aprillil', 'mail', 'juunil', 'juulil', 'augustil', 'septembril', 'oktoobril', 'novembril', 'detsembril'];
 type PressableHandle = ComponentRef<typeof Pressable>;
 
@@ -116,63 +114,7 @@ function focusControl(control: PressableHandle | null) {
   else AccessibilityInfo.sendAccessibilityEvent(control, 'focus');
 }
 
-const forecastWeekday = new Intl.DateTimeFormat('et-EE', { weekday: 'narrow', timeZone: 'UTC' });
 const calendarMonth = new Intl.DateTimeFormat('et-EE', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-const forecastTime = new Intl.DateTimeFormat('et-EE', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' });
-
-function WeatherCard({ place, currentDay, selectDay, choosePlace, weather }: {
-  place: Place; currentDay: Day; selectDay: (day: Day) => void; choosePlace: () => void; weather: ReturnType<typeof useWeather>;
-}) {
-  const { forecast, error, loading, refresh } = weather;
-  const weatherToday = forecast?.days.find(({ day }) => day === currentDay);
-  const days = forecast?.days.filter(({ day }) => day >= currentDay) ?? [];
-  const loadedAt = forecast && new Date(forecast.loadedAt);
-  const loadedTime = loadedAt && `${formatDay(localDay(loadedAt))} ${forecastTime.format(loadedAt)}`;
-  return <View style={s.hero}>
-    <View pointerEvents="none" style={s.orbit} /><View pointerEvents="none" style={s.orbitInner} />
-    <View style={s.between}>
-      <Pressable style={[s.row, { minHeight: 44 }]} onPress={choosePlace} accessibilityRole="button" accessibilityLabel={`Muuda ilma asukohta, ${place.name}`}>
-        <Ionicons name="location-outline" size={18} color={color.leaf} />
-        <Text style={[s.strong, s.white]}>{place.name}</Text>
-        <Ionicons name="chevron-down" size={15} color={color.leaf} />
-      </Pressable>
-      <IconButton label="Uuenda ilmaprognoosi" icon="refresh-outline" light onPress={refresh} />
-    </View>
-    {weatherToday ? <View style={s.between}>
-      <View style={[s.grow, s.stack]}>
-        <Text style={s.temperature}>{degrees(error ? weatherToday.high : forecast?.temperature ?? weatherToday.high)}</Text>
-        <Text style={[s.small, s.onGreen]}>{error ? 'Prognoositud maksimum' : weatherLabel(forecast?.code ?? weatherToday.code)}</Text>
-      </View>
-      <Ionicons name={weatherIcon(forecast?.code ?? weatherToday.code)} size={58} color={color.leaf} />
-    </View> : <View style={s.stack}>
-      <Text style={[s.subheading, s.white]}>Kohalik ilm</Text>
-      <Text accessibilityLiveRegion="polite" style={[s.small, s.onGreen]}>
-        {loading ? 'Laadin ilmaprognoosi…' : 'Tänase päeva prognoos pole saadaval.'}
-      </Text>
-    </View>}
-    {days.length > 0 && <View style={s.forecastStrip}>{days.map(({ day, high, code }) => (
-      <Pressable key={day} accessibilityRole="button" accessibilityLabel={`${formatDay(day)}, ${weatherLabel(code)}, ${degrees(high)}`}
-        onPress={() => selectDay(day)} style={[s.forecastCell, day === currentDay && s.forecastSelected]}>
-        <Text style={[s.small, s.onGreen]}>{forecastWeekday.format(new Date(day))}</Text>
-        <Ionicons name={weatherIcon(code)} size={17} color={color.white} />
-        <Text style={[s.small, s.white]}>{degrees(high)}</Text>
-      </Pressable>
-    ))}</View>}
-    {!!loadedTime && days.length > 0 && <Text style={[s.small, s.onGreen]}>{error ? 'Viimati laaditud prognoos' : 'Laaditud'} · {loadedTime}</Text>}
-  </View>;
-}
-
-function CropRow({ crop, detail, onPress, disabled }: { crop: Crop; detail: string; onPress: () => void; disabled?: boolean }) {
-  return <Pressable onPress={onPress} accessibilityRole="button" disabled={disabled}
-    style={({ pressed }) => [s.item, (pressed || disabled) && s.disabled]}>
-    <View style={s.thumb}><Text style={s.emoji}>{crop.icon}</Text></View>
-    <View style={s.grow}>
-      <Text style={s.strong}>{crop.name}</Text>
-      <Text style={s.small}>{detail}</Text>
-    </View>
-    <Ionicons name="chevron-forward-outline" size={18} color={color.muted} />
-  </Pressable>;
-}
 
 function Month({ day, crop, entries, select }: {
   day: Day; crop: Crop; entries: Entry[]; select: (day: Day) => void;
@@ -393,17 +335,6 @@ function AppContent() {
     }
   }
 
-  const todayCrops = crops.filter(({ method }) => todayFilter === 'all' || method === todayFilter);
-  const forecastDays = weather.forecast?.days ?? [];
-  const todayForecast = forecastDays.find((item) => item.day === today);
-  const todayFits = todayCrops.map((item) => ({ crop: item, fit: regionalSowingFit(item, today, todayForecast, garden.greenhouseMin) }));
-  const activeCrops = todayFits.filter(({ fit }) => fit === 'suitable').map(({ crop: item }) => item);
-  const missingConditions = todayFits.some(({ fit }) => fit === 'unknown');
-  const nextSuitable = activeCrops.length ? [] : todayCrops.flatMap((item) => {
-    const next = forecastDays.find((forecast) => forecast.day > today &&
-      regionalSowingFit(item, forecast.day, forecast, garden.greenhouseMin) === 'suitable');
-    return next ? [{ crop: item, start: next.day }] : [];
-  }).sort((left, right) => left.start.localeCompare(right.start)).slice(0, 3);
   const cropsForDay = cropMatches.filter((item) => inSeason(item, day));
   const selectedWeather = weather.forecast?.days.find((item) => item.day === day && day >= today);
   const calendarYear = day.slice(0, 4);
@@ -471,39 +402,10 @@ function AppContent() {
           <Text accessibilityLiveRegion="polite" style={[s.body, s.grow]}>{notice}</Text>
           <IconButton label="Sulge teade" icon="close" onPress={() => setNotice('')} />
         </View>}
-        {tab === 'today' && <>
-          <Text accessibilityRole="header" style={s.heading}>{Platform.OS === 'web' ? 'Täna aias' : fullDay(today)}</Text>
-          <View style={wideWeb ? s.webDashboard : s.section}>
-            <View style={wideWeb && s.webDashboardWeather}>
-              {place ? <WeatherCard place={place} currentDay={today} selectDay={openDay} choosePlace={() => setChoosingPlace(true)} weather={weather} /> : <ActivityIndicator color={color.green} />}
-            </View>
-            <View style={wideWeb ? [s.card, s.webDashboardTasks] : s.section}>
-              <Text accessibilityRole="header" style={s.subheading}>Mida täna külvata või istutada?</Text>
-              {place && <Text style={s.small}>{place.name} · {weather.error && weather.forecast ? 'viimati laaditud prognoos' : 'kohalik prognoos'}</Text>}
-              <Choice value={todayFilter} options={todayFilters} onChange={setTodayFilter} />
-              {activeCrops.length ? <View style={wideWeb ? s.stack : s.card}>{activeCrops.map((item) => <CropRow key={item.id} crop={item}
-                detail={`${METHOD[item.method]}${item.method === 'indoors' ? ' · külviaja järgi' : ''}${recommended(withSowingPreference(item), today) ? ' · kuu järgi soovitatud' : ''}`}
-                onPress={() => openDay(today, item)} />)}</View>
-                : <Text style={s.body}>{todayFits.every(({ fit }) => fit === 'outside')
-                  ? 'Täna jääb valitud tööde tavapärasest külvi- või istutusajast välja.'
-                  : missingConditions ? 'Tänaseid sobivaid töid ei saanud kinnitada.'
-                    : 'Tänase prognoosi järgi on valitud töödeks liiga jahe.'}</Text>}
-              {missingConditions && <Text accessibilityLiveRegion="polite" style={s.small}>{weather.loading
-                ? 'Kontrollin kohalikke õhu- ja mullatemperatuure…'
-                : 'Kõigi välitööde hindamiseks pole kohalikke õhu- ja mullaandmeid.'}</Text>}
-              {nextSuitable.length > 0 && <>
-                <Text accessibilityRole="header" style={s.subheading}>Lähimad sobivad päevad</Text>
-                <View style={wideWeb ? s.stack : s.card}>{nextSuitable.map(({ crop: item, start }) => <CropRow key={item.id} crop={item}
-                  detail={`${formatDay(start)} · ${METHOD[item.method]}`} onPress={() => openDay(start, item)} />)}</View>
-              </>}
-              {(activeCrops.some((item) => growingSiteFor(item) === 'greenhouse') ||
-                nextSuitable.some(({ crop: item }) => growingSiteFor(item) === 'greenhouse')) &&
-                <Text style={s.small}>Kasvuhoone soovituse puhul kontrolli tegelikku temperatuuri kohapeal.</Text>}
-              {activeCrops.length === 0 && nextSuitable.length === 0 && <Button title="Vaata külvikalendrit" onPress={() => openDay(today)} />}
-            </View>
-          </View>
-          <Source url={WEATHER_SOURCE} title="Ilmaandmed: Open-Meteo" />
-        </>}
+        {tab === 'today' && <TodayView today={today} crops={crops} place={place} weather={weather}
+          greenhouseMin={garden.greenhouseMin} todayFilter={todayFilter} setTodayFilter={setTodayFilter}
+          sowingPeriod={sowingPreference === 'default' ? undefined : sowingPreference} wideWeb={wideWeb}
+          openDay={openDay} choosePlace={() => setChoosingPlace(true)} />}
         {tab === 'calendar' && <>
           <View style={s.between}>
             <Text accessibilityRole="header" style={[s.heading, s.grow, Platform.OS === 'web' && !wideWeb && s.webCompactHeading]}>

@@ -25,6 +25,18 @@ export function IconButton({ label, icon, onPress, light }: { label: string; ico
   </Pressable>;
 }
 
+export function CropRow({ crop, detail, onPress, disabled }: { crop: Crop; detail: string; onPress: () => void; disabled?: boolean }) {
+  return <Pressable onPress={onPress} accessibilityRole="button" disabled={disabled}
+    style={({ pressed }) => [s.item, (pressed || disabled) && s.disabled]}>
+    <View style={s.thumb}><Text style={s.emoji}>{crop.icon}</Text></View>
+    <View style={s.grow}>
+      <Text style={s.strong}>{crop.name}</Text>
+      <Text style={s.small}>{detail}</Text>
+    </View>
+    <Ionicons name="chevron-forward-outline" size={18} color={color.muted} />
+  </Pressable>;
+}
+
 export function Choice<T extends string>({ value, options, onChange }: {
   value: T; options: ReadonlyArray<readonly [T, string]>; onChange: (value: T) => void;
 }) {

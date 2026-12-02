@@ -4,7 +4,7 @@
 
 Kuukülv on Expo ja React Native'iga tehtud eestikeelne külvikalender Androidile ja veebile. Äpi põhifunktsioon on kuufaaside järgi soovitatud külvipäevade leidmine Eesti kasvutingimustes. Loe enne muudatusi [projekti kirjeldust](README.md).
 
-- `App.tsx` sisaldab vaateid Täna, Kalender, Hooldus, Päevik ja Aed ning äpi olekut.
+- `App.tsx` ühendab rakenduse vaated ja hoiab nende ühist olekut. `src/TodayView.tsx` sisaldab vaate „Täna“ ilmakaarti ja külvisoovitusi.
 - `src/calendar.ts` sisaldab kultuure, külviaknaid, kuufaaside arvutust, kuupäevade vormindamist ja soovituste otsingut. `src/data/extraCrops.ts` sisaldab lisakultuure ja `src/data/moon-phases.json` USNO faasihetki aastateks 2025–2031.
 - `src/garden.ts` ja `src/GardenView.tsx` sisaldavad aiaprofiile, külvikorda ja hooldustöid. `src/ForecastWindow.tsx` leiab ilmapõhise külviakna.
 - `src/care.ts` ja `src/CareView.tsx` sisaldavad hooldusjuhiseid. `src/weather.ts` ja `src/useWeather.ts` sisaldavad Open-Meteo prognoosi ja asulaotsingut.
