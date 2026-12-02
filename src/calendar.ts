@@ -105,6 +105,9 @@ export function monthGrid(day: Day): Day[] {
   return Array.from({ length: cells }, (_, index) => addDays(start, index - leading));
 }
 
+const weekdayName = new Intl.DateTimeFormat('et-EE', { weekday: 'long', timeZone: 'UTC' });
+export const fullDay = (day: Day) => `${weekdayName.format(new Date(day))}, ${formatDay(day)}`;
+
 export function formatDay(day: Day): string {
   return `${day.slice(8)}-${day.slice(5, 7)}-${day.slice(0, 4)}`;
 }
