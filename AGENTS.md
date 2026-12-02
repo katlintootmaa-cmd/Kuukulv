@@ -2,23 +2,23 @@
 
 ## Projekt
 
-Kuukülv on Expo ja React Native'iga tehtud eestikeelne külvikalender Androidile. Äpi põhifunktsioon on kuufaaside järgi soovitatud külvipäevade leidmine Eesti kasvutingimustes. Loe enne muudatusi [projekti kirjeldust](README.md).
+Kuukülv on Expo ja React Native'iga tehtud eestikeelne külvikalender Androidile ja veebile. Äpi põhifunktsioon on kuufaaside järgi soovitatud külvipäevade leidmine Eesti kasvutingimustes. Loe enne muudatusi [projekti kirjeldust](README.md).
 
 - `App.tsx` sisaldab vaateid Täna, Kalender, Hooldus, Päevik ja Aed ning äpi olekut.
 - `src/calendar.ts` sisaldab kultuure, külviaknaid, kuufaaside arvutust, kuupäevade vormindamist ja soovituste otsingut. `src/data/extraCrops.ts` sisaldab lisakultuure ja `src/data/moon-phases.json` USNO faasihetki aastateks 2025–2031.
 - `src/garden.ts` ja `src/GardenView.tsx` sisaldavad aiaprofiile, külvikorda ja hooldustöid. `src/ForecastWindow.tsx` leiab ilmapõhise külviakna.
 - `src/care.ts` ja `src/CareView.tsx` sisaldavad hooldusjuhiseid. `src/weather.ts` ja `src/useWeather.ts` sisaldavad Open-Meteo prognoosi ja asulaotsingut.
-- `src/journal.ts`, `src/storage.ts` ja `src/reminders.ts` sisaldavad päevikut, kohalikku salvestust ja Androidi meeldetuletusi.
+- `src/journal.ts`, `src/storage*.ts` ja `src/reminders*.ts` sisaldavad päevikut, kohalikku salvestust ja meeldetuletuste tuge. `.native.ts` failid on Androidi jaoks.
 - `tests/` sisaldab Node'i teste. `arendus/logi.md` on arenduslogi ja `arendus/blogi/` arendusblogi.
 
 ## Käsud ja koodistiil
 
-- Käivita käsud hoidla juurkaustas. Paigalda sõltuvused käsuga `npm ci`. Käivita äpp käsuga `npm start` või Androidi emulaatoris käsuga `npm run android`. Windowsi PowerShellis kasuta vajaduse korral `npm.cmd` ja `npx.cmd`.
-- Kontrolli muudatusi käskudega `npm run typecheck` ja `npm test`. Kasutajaliidese muudatust proovi Androidi seadmes või emulaatoris ning nimeta lõpetamisel teekonnad, mida seadmel ei proovitud.
+- Käivita käsud hoidla juurkaustas. Paigalda sõltuvused käsuga `npm ci`. Käivita äpp käsuga `npm start`, Androidi emulaatoris käsuga `npm run android` või brauseris käsuga `npm run web`. Windowsi PowerShellis kasuta vajaduse korral `npm.cmd` ja `npx.cmd`.
+- Kontrolli muudatusi käskudega `npm run typecheck` ja `npm test`. Kasutajaliidese muudatust proovi brauseris ning Androidi seadmes või emulaatoris. Nimeta lõpetamisel teekonnad, mis jäid proovimata.
 - Kasuta ühekordseid jutumärke, kahe tühikuga taanet ja lõpukomasid mitmerealistes loendites. Lisa lühike kommentaar ainult siis, kui arvutuse põhjus pole koodist näha.
 - Hoia külvisoovituse arvutus kasutajaliidesest sõltumatu ja deterministlik. Lisa uus arvutus faili `src/calendar.ts` või `src/garden.ts` ning kata see testiga.
 - Lisa sõltuvus ainult siis, kui ülesanne seda vajab. Kontrolli enne ühilduvust Expo SDK versiooniga ja lukusta versioon.
-- Kasuta põhiteekonnas kohalikku andmestikku ja küsi õigusi ainult funktsiooni jaoks, mis neid vajab. Arvesta Androidi ligipääsetavusega.
+- Kasuta põhiteekonnas kohalikku andmestikku ja küsi õigusi ainult funktsiooni jaoks, mis neid vajab. Arvesta Androidi ja veebi ligipääsetavusega.
 
 ## Säilitatav käitumine
 
@@ -44,7 +44,7 @@ Kuukülv on Expo ja React Native'iga tehtud eestikeelne külvikalender Androidil
   - **Kordamise sammud.**
   - **Oodatud käitumine.**
   - **Tegelik käitumine:** mis juhtub selle asemel, koos täpse veateksti või väljundiga, kui see on olemas.
-  - **Keskkond:** käsu `node --version` väljund, Expo SDK versioon failist `package.json`, Androidi seade või emulaator ja Androidi versioon.
+  - **Keskkond:** käsu `node --version` väljund, Expo SDK versioon failist `package.json`, Androidi seade või emulaator ja Androidi versioon või brauser ja operatsioonisüsteem.
 - Vastuvõtukriteeriumid kehtivad ka vigade kohta. Sõnasta need jälgitava parandusena, näiteks „Ülaltoodud sammude järel näitab kuufaasi vaade kolme vahemikku“.
 - Projekt ei kasuta pull requeste. Tee töö issue järgi nimetatud funktsiooniharus, näiteks `feature/3-kuufaasi-vahemikud`. Viita commit'is issue numbrile. Alusta commit'i pealkirja eesliitega `Kuukülv:` ja jaota mitut funktsiooni puudutava commit'i kirjeldus funktsioonide kaupa.
 - Kui hooldaja kinnitab, et funktsioon on valmis, tee haru squash-merge harusse `main` ja push'i `main`. Ära tee merge'i omal algatusel ega enne seda kinnitust.

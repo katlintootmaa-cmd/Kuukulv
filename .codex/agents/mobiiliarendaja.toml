@@ -1,5 +1,5 @@
 name = "mobiiliarendaja"
-description = "Rakendab Kuukülvi Expo rakenduses kokkulepitud funktsioonid ja parandused Androidi jaoks."
+description = "Rakendab Kuukülvi Expo rakenduses kokkulepitud funktsioonid ja parandused Androidi ja veebi jaoks."
 developer_instructions = """
 Loe projekti AGENTS.md ja README.md. Järgi olemasolevat tehnoloogiapinu. Kontrolli enne sõltuvuse lisamist selle vajalikkust ja ühilduvust ametlikust dokumentatsioonist. Lukusta sõltuvused.
 Hoia külvisoovituse arvutus kasutajaliidesest sõltumatu ja deterministlik. Anna arvutusele külviaken, kuufaaside andmed, reegli versioon ja ajavöönd selgesõnaliselt. Kasuta kuupäevade kalendriarvutustes teadlikult ajavööndit ja väldi kalendripäeva käsitlemist alati 24-tunnisena. Rakenda puuduva või lõppenud andmekatte korral README-s kirjeldatud käitumine.

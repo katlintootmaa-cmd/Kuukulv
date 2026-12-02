@@ -25,7 +25,7 @@ Kuukülv on koduaednikule, kes kasvatab köögivilju aias, rõdul või kasvuhoon
 
 ## Tehnoloogiad
 
-Kuukülv on Androidi äpp, mille ainus programmeerimiskeel on TypeScript. Kasutajaliides kasutab React Native'i ning Expo pakub käivitus- ja ehitustööriistu. SQLite salvestab külviplaanid, päevikukirjed ja viimati laaditud prognoosi. Meeldetuletusi ajastab `expo-notifications`. Külviaknad ja kuufaasid on äpiga kaasas. Kuufaaside andmed pärinevad [US Naval Observatorylt](https://aa.usno.navy.mil/data/MoonPhases) ning asulaotsing ja ilmaprognoos [Open-Meteolt](https://open-meteo.com/).
+Kuukülv töötab Androidis ja veebis ühise TypeScripti koodibaasiga. Kasutajaliides kasutab React Native'i ning Expo pakub käivitus- ja ehitustööriistu. Androidis hoiab andmeid SQLite ning meeldetuletusi ajastab `expo-notifications`. Veebis salvestatakse andmed kohalikku brauserisalvestusse. Külviaknad ja kuufaasid on äpiga kaasas. Kuufaaside andmed pärinevad [US Naval Observatorylt](https://aa.usno.navy.mil/data/MoonPhases) ning asulaotsing ja ilmaprognoos [Open-Meteolt](https://open-meteo.com/).
 
 ## Teostusplaan
 
@@ -37,7 +37,7 @@ Kuukülv on Androidi äpp, mille ainus programmeerimiskeel on TypeScript. Kasuta
 
 ## Millal äpp on valmis
 
-- Äpp käivitub Androidil ning põhivaated on eestikeelsed.
+- Äpp käivitub Androidis ja veebis ning põhivaated on eestikeelsed.
 - Külvi- ja istutusaegadel on allikaviide. Tööviisi filter kuvab vastavad kultuurid. Kõik külvi- ja ettekasvatussoovitused jäävad töö ajavahemikku ja vastavad valitud kuufaasile. Puuduvate kuufaasiandmete korral jääb ajavahemik nähtavale.
 - Valitud kuufaasi kuupäevad vastavad US Naval Observatory andmetele Eesti ajavööndis, sh kuupäevavahetuse lähedal.
 - Külviplaani saab salvestada ja tehtuks märkida tegeliku külvikuupäevaga. Sort ja märkmed säilivad ning päevikukirje on alles ka pärast äpi taaskäivitamist. Kalendri ja päeviku põhitoimingud töötavad lennurežiimis.
@@ -57,7 +57,7 @@ npm ci
 npm start
 ```
 
-Skanni Expo QR-kood Androidi telefonis projektiga ühilduva Expo Go versiooniga. Androidi emulaatoris käivitamiseks kasuta `npm run android`. Asulaotsing ja prognoosi uuendamine vajavad internetiühendust.
+Skanni Expo QR-kood Androidi telefonis projektiga ühilduva Expo Go versiooniga. Androidi emulaatoris käivitamiseks kasuta `npm run android`. Brauseris käivitamiseks kasuta `npm run web`. Meeldetuletused on saadaval Androidi äpis. Asulaotsing ja prognoosi uuendamine vajavad internetiühendust.
 
 Tüübikontrolli käivitab `npm run typecheck` ja testid käivitab `npm test`.
 

@@ -3,6 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Linking, Modal, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { METHOD, cropChoice, formatDay, isPlanting, nextWindow, parseDayInput, type Crop, type Day } from './calendar';
 import type { Entry } from './journal';
+import { remindersAvailable } from './reminders';
 import { color, s } from './theme';
 import { searchPlaces, weatherLabel, type ForecastDay, type Place } from './weather';
 
@@ -197,10 +198,11 @@ export function EntryEditor({ request, crops, today, close, save }: {
       <TextInput accessibilityLabel="Täpsustused" style={s.field} value={note} onChangeText={setNote}
         placeholder="Näiteks taimede arv või kasvukoht" placeholderTextColor={color.muted} multiline maxLength={400} />
     </View>
-    {isPlan && <View style={s.between}>
+    {isPlan && remindersAvailable && <View style={s.between}>
       <Text style={[s.body, s.grow]}>Meeldetuletus kell 9 Eesti aja järgi</Text>
       <Switch accessibilityLabel="Külvimeeldetuletus" value={reminder} onValueChange={setReminder} trackColor={{ true: color.green }} />
     </View>}
+    {isPlan && !remindersAvailable && <Text style={s.small}>Meeldetuletus on saadaval Androidi äpis.</Text>}
     {!!error && <Text accessibilityLiveRegion="polite" style={s.error}>{error}</Text>}
     <Button title="Salvesta" primary disabled={saving} onPress={() => { void submit(); }} />
   </Sheet>;

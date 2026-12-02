@@ -5,7 +5,7 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "platforms": ["android"],
+    "platforms": ["android", "web"],
     "android": {
       "package": "ee.kuukulv.app"
     },
