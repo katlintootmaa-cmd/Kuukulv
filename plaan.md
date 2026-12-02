@@ -24,7 +24,7 @@ Kuukülv aitab koduaednikul otsustada, millal köögivilju Eesti oludes külvata
 
 ## 5. Tehnoloogiad
 
-- **TypeScript, React Native ja Expo** Androidi kasutajaliidese ja rakenduse loogika jaoks.
+- **TypeScript** on rakenduse ainus programmeerimiskeel. Androidi kasutajaliides kasutab React Native'i ning Expo pakub käivitus- ja ehitustööriistu.
 - **SQLite ja `expo-sqlite`** külviplaanide, päevikukirjete, aiaandmete ja viimase prognoosi salvestamiseks telefonis.
 - **`expo-notifications`** meeldetuletuste ajastamiseks Androidis.
 - **Open-Meteo** asulaotsingu ning ilma- ja mullaprognoosi jaoks.
@@ -43,6 +43,7 @@ Kuukülv aitab koduaednikul otsustada, millal köögivilju Eesti oludes külvata
 ## 7. Valmisoleku kriteeriumid
 
 - [ ] Äpp käivitub Androidis ning vaated „Täna“, „Kalender“, „Hooldus“, „Päevik“ ja „Aed“ on eestikeelsed ja avatavad.
+- [ ] Expo seadistus sihib ainult Androidi ning rakenduse lähtekood on TypeScriptis (`.ts` ja `.tsx`).
 - [ ] Taime ja tööviisi valimisel näitab kalender külvi- või istutusaega koos allikaga. Kuufaasi järgi otsides kuvatakse kuni kolm järgmist sobivat vahemikku ning iga soovitatud päev jääb töö ajavahemikku ja vastab kell 12 Eesti aja järgi valitud kuufaasile. Puuduvate kuufaasiandmete korral jääb töö ajavahemik nähtavale.
 - [ ] Külviplaani saab salvestada ja tehtuks märkida tegeliku külvikuupäevaga. Kuupäev, sort ja märkmed säilivad pärast äpi taaskäivitamist. Kalendrit, päevikut ja aeda saab kasutada lennurežiimis.
 - [ ] Teavitusloa andmisel saabub plaani kuupäeval või vahemiku alguses üks meeldetuletus kell 9 Eesti aja järgi. Plaani kuupäeva muutmine ajastab teavituse ümber ning plaani lõpetamine või kustutamine tühistab selle.

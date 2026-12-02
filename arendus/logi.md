@@ -1,5 +1,10 @@
 # Kuukülvi arenduslogi
 
+## 2026-12-02
+
+- Tõin [issue #2](https://github.com/katlintootmaa-cmd/Kuukulv/issues/2) Androidi muudatuse projektiplaaniga samale harule. Eemaldasin iOS-i ja veebi käivituskäsud, veebi otsesõltuvused ning platvormipõhised koodiharud. README ja projektiplaan nimetavad Androidi sihtplatvormiks ja TypeScripti rakenduse ainsaks programmeerimiskeeleks.
+- `npm ci`, tüübikontroll ja kõik 27 testi läbisid. Expo eksport käsuga `expo export --platform all --no-bytecode` lõi ainult Androidi paketi. Tavalise ekspordi peatas Hermese kompilaatori tõrge `permission denied`. Androidi seadme- ja emulaatorikatsed jäid ootele.
+
 ## 2026-11-29
 
 - Lisasin hoidla juurkausta eraldi projektiplaani `plaan.md`. Kontrollisin, et plaanis on kõik seitse nõutud jaotist, seitse kasutajafunktsiooni ja seitse valmisoleku kriteeriumi. Tüübikontroll ja kõik 27 automaattesti läbisid. [Issue #3](https://github.com/katlintootmaa-cmd/Kuukulv/issues/3)
