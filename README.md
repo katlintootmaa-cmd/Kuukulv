@@ -88,6 +88,8 @@ Faasihetked on andmetes UTC-s ja kalender kuvab need ajavööndis `Europe/Tallin
 
 Kuukülv kasutab oma kalendrit. Soovitustel, külviplaanidel ja tehtud külvidel on eraldi tekstisildid. Äpp küsib teavitusluba siis, kui kasutaja lülitab meeldetuletuse sisse. Teavitus ajastatakse telefonis ja tühistatakse, kui külv märgitakse tehtuks. Möödunud plaan jääb kalendrisse ja selle kuupäeva saab muuta.
 
+Veebis salvestatakse päevikukirjed ükshaaval brauseri IndexedDB-sse. Varem salvestatud päevik kantakse esimesel avamisel üle ning samal veebiaadressil avatud vahekaardid värskendavad päevikut pärast muudatust.
+
 Plaani tehtuks märkimisel pakub päevik tänast kuupäeva. Kui külv toimus mõnel muul päeval, saab enne salvestamist valida tegeliku külvikuupäeva.
 
 ### Ilmaprognoos
