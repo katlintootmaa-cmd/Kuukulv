@@ -25,9 +25,9 @@ export function matchesCropFilters(crop: Crop, { culture, place, work }: CropFil
   return (!culture || culture === cropKey(crop)) && (!place || place === choice.place) && (!work || work === choice.work);
 }
 
-export function CropPicker({ crop, crops, matches, filters, setFilters, select }: {
+export function CropPicker({ crop, crops, matches, filters, setFilters, select, wide }: {
   crop: Crop; crops: Crop[]; matches: Crop[]; filters: CropFilters;
-  setFilters: (filters: CropFilters) => void; select: (crop: Crop) => void;
+  setFilters: (filters: CropFilters) => void; select: (crop: Crop) => void; wide: boolean;
 }) {
   const [open, setOpen] = useState<string>();
   const cultures = new Map(crops.map((item) => [cropKey(item), cropName(item)]));
@@ -37,7 +37,7 @@ export function CropPicker({ crop, crops, matches, filters, setFilters, select }
   function dropdown(label: string, options: ReadonlyArray<readonly [string, string]>, selectedId: string, change: (id: string) => void) {
     const value = options.find(([id]) => id === selectedId)?.[1];
     const expanded = open === label;
-    return <View style={s.stack}>
+    return <View style={[s.stack, wide && s.webFilterField]}>
       <Text style={s.strong}>{label}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}`}
         accessibilityState={{ expanded }} onPress={() => setOpen(expanded ? undefined : label)}
@@ -62,7 +62,7 @@ export function CropPicker({ crop, crops, matches, filters, setFilters, select }
     return dropdown(label, [['', 'Kõik'], ...options], filters[field], (id) => setFilters({ ...filters, [field]: id }));
   }
 
-  return <View style={s.card}>
+  return <View style={[s.card, wide && s.webFilters]}>
     {filter('culture', 'Kultuur', [...cultures])}
     {filter('place', 'Kasvukoht', places.map((place) => [place, place]))}
     {filter('work', 'Töö', works.map((work) => [work, work]))}

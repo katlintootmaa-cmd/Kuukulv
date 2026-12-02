@@ -12,6 +12,7 @@
 - Võtsin Hoolduse vaates kasutusele kalendriga ühised kultuuri, kasvukoha ja töö filtrid. Valitud variant määrab hooldusjuhise. Tüübikontroll, 27 testi ja Androidi ning veebi eksport ilma Hermese baitkoodita läbisid. Menüüde kasutuskatse jäi ootele. GitHubi issue loomine tagastas HTTP 403.
 - Pärast korduvat teadet veebi kerimise kohta (varasem commit `9e184da`) kasutasin veebis brauseri enda fookustatavat kerimisala ning sidusin rakenduse kõrguse nähtava vaateaknaga. Edge’i peata režiimis oli Täna, Kalendri ja Hoolduse sisu keritav lõpuni ning kerimisala võttis fookuse vastu. Tüübikontroll, kõik 27 testi ning Androidi ja veebi eksport ilma Hermese baitkoodita läbisid. GitHubi veateate loomine tagastas HTTP 403.
 - Sortisin Kalendri ja Hoolduse rippmenüüd eesti tähestiku järgi ning jätsin filtrites „Kõik“ esimeseks. Edge’is läbisid kõik kaheksa menüüjärjestuse kontrolli. Tüübikontroll, 27 testi ning Androidi ja veebi eksport ilma Hermese baitkoodita läbisid. GitHubi issue loomine tagastas HTTP 403.
+- Korrastasin veebi kujunduse. Laias vaates on külgmenüü, töölaud kahe veeruga ja filtrid kõrvuti. Kitsas vaates on alumine navigeerimine ja üheveeruline sisu. Kontrollisin Edge’is 1440 ja 390 piksli laiust paigutust, kalendri kerimist ning kitsal ekraanil kõigi viie menüünupu nähtavust. Tüübikontroll, 27 testi ning Androidi ja veebi eksport ilma Hermese baitkoodita läbisid. GitHubi issue loomine tagastas HTTP 403.
 
 ## 2026-11-29
 
