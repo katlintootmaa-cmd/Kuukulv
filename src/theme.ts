@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 export const color = {
   background: '#F6F4EB', surface: '#FFFEF8', text: '#202921', muted: '#566453', stroke: '#DDDCD0',
@@ -6,7 +6,7 @@ export const color = {
   pale: '#F0EEE3', danger: '#9D3730', white: '#FFFFFF', grass: '#BBD27C',
 };
 
-const serif = 'serif';
+const serif = Platform.select({ web: 'Georgia, serif', default: 'serif' });
 
 export const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: color.background },

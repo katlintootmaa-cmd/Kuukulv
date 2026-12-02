@@ -4,6 +4,8 @@
 
 - Tõin [issue #2](https://github.com/katlintootmaa-cmd/Kuukulv/issues/2) Androidi muudatuse projektiplaaniga samale harule. Eemaldasin iOS-i ja veebi käivituskäsud, veebi otsesõltuvused ning platvormipõhised koodiharud. README ja projektiplaan nimetavad Androidi sihtplatvormiks ja TypeScripti rakenduse ainsaks programmeerimiskeeleks.
 - `npm ci`, tüübikontroll ja kõik 27 testi läbisid. Expo eksport käsuga `expo export --platform all --no-bytecode` lõi ainult Androidi paketi. Tavalise ekspordi peatas Hermese kompilaatori tõrge `permission denied`. Androidi seadme- ja emulaatorikatsed jäid ootele.
+- Täpsustasin ulatust hooldaja soovil. Kuukülv toetab Androidi ja veebi ühise TypeScripti koodibaasiga. Taastasin veebikäivituse ja kohaliku brauserisalvestuse. Meeldetuletused jäävad Androidi äppi. Uuendasin README-d, projektiplaani ja agentide juhiseid. [Issue #2](https://github.com/katlintootmaa-cmd/Kuukulv/issues/2) muutmise lükkas integratsioon tagasi (HTTP 403).
+- Puhas paigaldus, tüübikontroll ja kõik 27 testi läbisid. Expo eksport käsuga `expo export --platform all --no-bytecode` lõi Androidi ja veebi paketid ning kohalik server tagastas veebi HTML-i ja skripti. Chrome'i peata režiim peatus GPU-protsessi veaga. Brauseris kasutamine ja Androidi seadmekatse jäid kontrollimata.
 
 ## 2026-11-29
 
