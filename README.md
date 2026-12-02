@@ -72,6 +72,8 @@ Tüübikontrolli käivitab `npm run typecheck` ja testid käivitab `npm test`.
 
 Kalender näitab valitud taime ja töö ajavahemikku koos allikaviitega. Otsekülvil, ettekasvatusel ja istutamisel on eraldi ajad. Päeva vaates on vajaduse korral ka märkus mulla temperatuuri või öökülma kohta. Sordist ja kohalikest oludest sõltuvad täpsemad tingimused on kirjas töö juures.
 
+Kalendrit saab filtreerida kultuuri, kasvukoha või töö järgi. Sobib ka üks filter. Ülejäänud valikud võivad jääda „Kõik“ peale. Kui vasteid on mitu, saab kalendris vaadatava külvi- või istutusaja valida menüüst „Vaadatav variant“.
+
 Äpp kasutab külvi- ja ettekasvatussoovitustes astronoomilist Kuu seisu kell 12.00 Eesti aja järgi. Kasvav periood algab noorkuu hetkel ja kahanev täiskuu hetkel. Kui vahetus toimub täpselt keskpäeval, kehtib juba algav periood. Kalender soovitab ainult valitud kuufaasile vastavaid päevi kasvatusjuhise külviaknas.
 
 Äpi vaikevalik on maapealse saagiga kultuuridel kasvav kuu ning redise ja porgandi puhul kahanev kuu. Vaikevaliku taust on külvipärimus. Kalendris saab kõigi külvide ja ettekasvatuse jaoks valida kasvava või kahaneva kuu äpi selleks avamiskorraks. Teaduskirjanduse ülevaade ei leidnud usaldusväärset alust kuufaaside järgi külvamisele saagi parandamiseks. [Külvipärimus](https://www.almanac.com/planting-by-the-moon) · [Mayoral jt, 2020](https://doi.org/10.3390/agronomy10070955)

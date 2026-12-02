@@ -6,7 +6,7 @@ import { AccessibilityInfo, ActivityIndicator, AppState, Modal, Platform, Pressa
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { CareView } from './src/CareView';
 import { CARE_TRADITION } from './src/care';
-import { CropPicker } from './src/CropPicker';
+import { CropPicker, allCropFilters, matchesCropFilters } from './src/CropPicker';
 import { ForecastWindow, type ForecastSite } from './src/ForecastWindow';
 import { GardenView, GreenhouseForm } from './src/GardenView';
 import {
@@ -219,9 +219,9 @@ function AppContent() {
   const nextDayTrigger = useRef<PressableHandle>(null);
   const closeDetails = useRef<PressableHandle>(null);
   const [selectedCrop, setCrop] = useState(CROPS[0]);
+  const [calendarFilters, setCalendarFilters] = useState(allCropFilters);
   const [todayFilter, setTodayFilter] = useState('all');
   const [sowingPreference, setSowingPreference] = useState<SowingPreference>('default');
-  const crop = withSowingPreference(selectedCrop);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [ready, setReady] = useState(false);
   const [garden, setGarden] = useState(emptyGarden);
@@ -241,6 +241,9 @@ function AppContent() {
   const reminderQueue = useRef<Promise<void>>(Promise.resolve());
   const weather = useWeather(place);
   const crops = [...CROPS, ...garden.crops];
+  const calendarMatches = crops.filter((item) => matchesCropFilters(item, calendarFilters));
+  const calendarCrop = calendarMatches.find(({ id }) => id === selectedCrop.id) ?? calendarMatches[0];
+  const crop = withSowingPreference(tab === 'calendar' && calendarCrop ? calendarCrop : selectedCrop);
 
   const sync = useCallback(() => {
     const next = reminderQueue.current.catch(() => undefined)
@@ -280,7 +283,10 @@ function AppContent() {
   }, [ready, gardenReady, sync]);
 
   function openDay(date: Day, selectedCrop?: Crop) {
-    if (selectedCrop) setCrop(selectedCrop);
+    if (selectedCrop) {
+      setCrop(selectedCrop);
+      if (!matchesCropFilters(selectedCrop, calendarFilters)) setCalendarFilters(allCropFilters);
+    }
     setCalendarView('calendar');
     setDay(date);
     setTab('calendar');
@@ -375,7 +381,7 @@ function AppContent() {
 
   const todayCrops = crops.filter(({ method }) => todayFilter === 'all' || method === todayFilter);
   const activeCrops = todayCrops.filter((item) => inSeason(item, today));
-  const cropsForDay = crops.filter((item) => inSeason(item, day));
+  const cropsForDay = calendarMatches.filter((item) => inSeason(item, day));
   const upcoming = todayCrops.map((item) => ({ crop: item, start: nextWindow(item, today).start }))
     .sort((a, b) => a.start.localeCompare(b.start));
   const selectedWeather = weather.forecast?.days.find((item) => item.day === day && day >= today);
@@ -435,12 +441,18 @@ function AppContent() {
           </View>
           <Source url={WEATHER_SOURCE} title="Ilmaandmed: Open-Meteo" />
         </>}
-        {tab === 'calendar' && season && <>
+        {tab === 'calendar' && <>
           <View style={s.between}>
             <Text accessibilityRole="header" style={[s.heading, s.grow]}>Külvikalender</Text>
             <Button title="Täna" onPress={() => setDay(today)} />
           </View>
-          <CropPicker crop={selectedCrop} crops={crops} select={setCrop} />
+          <CropPicker crop={crop} crops={crops} matches={calendarMatches} filters={calendarFilters}
+            setFilters={setCalendarFilters} select={setCrop} />
+          {calendarMatches.length === 0 && <Text accessibilityLiveRegion="polite" style={s.body}>
+            Valitud filtritele ei vasta ükski külvi- ega istutusaeg.
+          </Text>}
+        </>}
+        {tab === 'calendar' && calendarCrop && season && <>
           <View style={s.card}>
             <Text accessibilityRole="header" style={s.subheading}>{crop.name} · {METHOD[crop.method]}</Text>
             {!planting && crop.lunar && <>

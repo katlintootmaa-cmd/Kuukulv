@@ -7,6 +7,7 @@
 - Täpsustasin ulatust hooldaja soovil. Kuukülv toetab Androidi ja veebi ühise TypeScripti koodibaasiga. Taastasin veebikäivituse ja kohaliku brauserisalvestuse. Meeldetuletused jäävad Androidi äppi. Uuendasin README-d, projektiplaani ja agentide juhiseid. [Issue #2](https://github.com/katlintootmaa-cmd/Kuukulv/issues/2) muutmise lükkas integratsioon tagasi (HTTP 403).
 - Puhas paigaldus, tüübikontroll ja kõik 27 testi läbisid. Expo eksport käsuga `expo export --platform all --no-bytecode` lõi Androidi ja veebi paketid ning kohalik server tagastas veebi HTML-i ja skripti. Chrome'i peata režiim peatus GPU-protsessi veaga. Brauseris kasutamine ja Androidi seadmekatse jäid kontrollimata.
 - Asendasin kalendri kultuuri- ja töövariandi nupud kolme seotud rippmenüüga (kultuur, kasvukoht ja töö). Uuendasin README-d ja projektiplaani. Tüübikontroll, kõik 27 testi ja Androidi ning veebi eksport ilma Hermese baitkoodita läbisid. Menüüde kasutuskatse brauseris ja Androidis jäi ootele. Sobivat GitHubi issue't ei leidnud ning uue loomise lükkas integratsioon tagasi (HTTP 403). GitHubi käsurea konto tunnus oli kehtetu.
+- Muutsin kalendri kultuuri, kasvukoha ja töö filtrid valikuliseks. Päeva tööd vastavad valitud filtritele ning mitme vaste korral saab valida kalendris vaadatava variandi. Tüübikontroll, kõik 27 testi ning Androidi ja veebi eksport ilma Hermese baitkoodita läbisid. Brauseris ja Androidi seadmel menüüsid ei proovinud. Uue GitHubi issue loomine tagastas HTTP 403.
 
 ## 2026-11-29
 

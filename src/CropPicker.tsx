@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { CROPS, type Crop, type Method } from './calendar';
+import { CROPS, METHOD, type Crop, type Method } from './calendar';
 import { color, s } from './theme';
 
 const choices = {
@@ -14,25 +14,27 @@ const choices = {
 
 const builtInIds = new Set(CROPS.map(({ id }) => id));
 const cropKey = (crop: Crop) => builtInIds.has(crop.id) ? crop.name : crop.id;
+const cropName = (crop: Crop) => builtInIds.has(crop.id) ? crop.name : `${crop.name} (oma kultuur)`;
 
-export function CropPicker({ crop, crops, select }: {
-  crop: Crop; crops: Crop[]; select: (crop: Crop) => void;
+export const allCropFilters = { culture: '', place: '', work: '' };
+export type CropFilters = typeof allCropFilters;
+
+export function matchesCropFilters(crop: Crop, { culture, place, work }: CropFilters) {
+  const choice = choices[crop.method];
+  return (!culture || culture === cropKey(crop)) && (!place || place === choice.place) && (!work || work === choice.work);
+}
+
+export function CropPicker({ crop, crops, matches, filters, setFilters, select }: {
+  crop: Crop; crops: Crop[]; matches: Crop[]; filters: CropFilters;
+  setFilters: (filters: CropFilters) => void; select: (crop: Crop) => void;
 }) {
   const [open, setOpen] = useState<string>();
-  const groups = new Map<string, Crop[]>();
-  for (const item of crops) {
-    const key = cropKey(item);
-    const group = groups.get(key);
-    if (group) group.push(item);
-    else groups.set(key, [item]);
-  }
+  const cultures = new Map(crops.map((item) => [cropKey(item), cropName(item)]));
+  const places = [...new Set(crops.map(({ method }) => choices[method].place))];
+  const works = [...new Set(crops.map(({ method }) => choices[method].work))];
 
-  const variants = groups.get(cropKey(crop)) ?? [crop];
-  const { place, work } = choices[crop.method];
-  const places = [...new Set(variants.map(({ method }) => choices[method].place))];
-  const works = variants.filter(({ method }) => choices[method].place === place);
-
-  function dropdown(label: string, value: string, options: { id: string; text: string; crop: Crop }[], selectedId: string) {
+  function dropdown(label: string, options: ReadonlyArray<readonly [string, string]>, selectedId: string, change: (id: string) => void) {
+    const value = options.find(([id]) => id === selectedId)?.[1];
     const expanded = open === label;
     return <View style={s.stack}>
       <Text style={s.strong}>{label}</Text>
@@ -43,31 +45,29 @@ export function CropPicker({ crop, crops, select }: {
         <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color={color.text} />
       </Pressable>
       {expanded && <ScrollView nestedScrollEnabled style={{ maxHeight: 220 }} contentContainerStyle={s.stack}>
-        {options.map((option) => <Pressable key={option.id} accessibilityRole="button"
-          accessibilityState={{ selected: option.id === selectedId }}
-          style={[s.button, option.id === selectedId && s.selected]}
-          onPress={() => { select(option.crop); setOpen(undefined); }}>
-          <Text style={s.buttonText}>{option.text}</Text>
+        {options.map(([id, text]) => <Pressable key={id} accessibilityRole="button"
+          accessibilityState={{ selected: id === selectedId }}
+          style={[s.button, id === selectedId && s.selected]}
+          onPress={() => { change(id); setOpen(undefined); }}>
+          <Text style={s.buttonText}>{text}</Text>
         </Pressable>)}
       </ScrollView>}
     </View>;
   }
 
+  function filter(field: keyof CropFilters, label: string, options: ReadonlyArray<readonly [string, string]>) {
+    return dropdown(label, [['', 'Kõik'], ...options], filters[field], (id) => setFilters({ ...filters, [field]: id }));
+  }
+
   return <View style={s.card}>
-    {dropdown('Kultuur', crop.name, [...groups].map(([id, items]) => ({
-      id,
-      text: builtInIds.has(items[0].id) ? items[0].name : `${items[0].name} (oma kultuur)`,
-      crop: items.find(({ method }) => method === crop.method) ?? items[0],
-    })), cropKey(crop))}
-    {dropdown('Kasvukoht', place, places.map((location) => {
-      const available = variants.filter(({ method }) => choices[method].place === location);
-      return {
-        id: location, text: location,
-        crop: available.find(({ method }) => choices[method].work === work) ?? available[0],
-      };
-    }), place)}
-    {dropdown('Töö', work, works.map((item) => ({
-      id: item.id, text: choices[item.method].work, crop: item,
-    })), crop.id)}
+    {filter('culture', 'Kultuur', [...cultures])}
+    {filter('place', 'Kasvukoht', places.map((place) => [place, place]))}
+    {filter('work', 'Töö', works.map((work) => [work, work]))}
+    {matches.length > 1 && dropdown('Vaadatav variant', matches.map((item) => (
+      [item.id, `${cropName(item)} · ${METHOD[item.method]}`]
+    )), crop.id, (id) => {
+      const item = matches.find((match) => match.id === id);
+      if (item) select(item);
+    })}
   </View>;
 }
