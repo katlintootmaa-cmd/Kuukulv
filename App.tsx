@@ -2,7 +2,7 @@ import { createElement, useCallback, useEffect, useRef, useState, type Component
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Crypto from 'expo-crypto';
 import { StatusBar } from 'expo-status-bar';
-import { AccessibilityInfo, ActivityIndicator, AppState, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, AppState, Modal, Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { CareView } from './src/CareView';
 import { CARE_TRADITION } from './src/care';
@@ -208,6 +208,8 @@ function Month({ day, crop, entries, select }: {
 }
 
 function AppContent() {
+  const { width } = useWindowDimensions();
+  const wideWeb = Platform.OS === 'web' && width >= 1000;
   const [today, setToday] = useState(localDay);
   const [tab, setTab] = useState<Tab>('today');
   const [journalKind, setJournalKind] = useState<Entry['kind']>('done');
@@ -412,19 +414,38 @@ function AppContent() {
 
   const cropPicker = <>
     <CropPicker crop={filteredCrop ?? selectedCrop} crops={crops} matches={cropMatches} filters={cropFilters}
-      setFilters={setCropFilters} select={setCrop} />
+      setFilters={setCropFilters} select={setCrop} wide={wideWeb} />
     {!filteredCrop && <Text accessibilityLiveRegion="polite" style={s.body}>
       Valitud filtritele ei vasta ükski kultuuri variant.
     </Text>}
   </>;
 
-  return <SafeAreaView style={s.safe}>
-    <View style={s.shell}>
-      <View style={s.header}>
-        <View style={s.row}>
-          <View style={s.logo}><Ionicons name="leaf-outline" size={20} color={color.leaf} /></View>
-          <Text accessibilityRole="header" style={s.wordmark}>Kuukülv</Text>
-        </View>
+  const brand = <View style={s.row}>
+    <View style={[s.logo, wideWeb && s.webLogo]}><Ionicons name="leaf-outline" size={20} color={wideWeb ? color.deep : color.leaf} /></View>
+    <Text accessibilityRole="header" style={[s.wordmark, wideWeb && s.white]}>Kuukülv</Text>
+  </View>;
+
+  const navigation = <View style={wideWeb ? s.webNav : s.nav}>
+    {tabs.map(({ id, name, icon }) => <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: tab === id }}
+      onPress={() => {
+        setPlantingDay(undefined);
+        if (id === 'journal') openJournal();
+        else setTab(id);
+      }} style={({ pressed }) => wideWeb
+        ? [s.webNavItem, pressed && s.webNavPressed, tab === id && s.webNavActive]
+        : s.navItem}>
+      <View style={wideWeb ? s.webNavIcon : [s.navIcon, tab === id && s.navActive]}>
+        <Ionicons name={icon as Icon} size={20} color={wideWeb ? (tab === id ? color.deep : color.leaf) : color.green} />
+      </View>
+      <Text style={wideWeb ? [s.webNavText, tab === id && s.webNavTextActive] : [s.navText, tab === id && s.navTextActive]}>{name}</Text>
+    </Pressable>)}
+  </View>;
+
+  return <SafeAreaView style={[s.safe, wideWeb && s.webFrame]}>
+    {wideWeb && <View style={s.webSidebar}>{brand}{navigation}</View>}
+    <View style={[s.shell, wideWeb && s.webShell]}>
+      <View style={[s.header, wideWeb && s.webHeader]}>
+        {wideWeb ? <Text style={s.webHeaderTitle}>{tabs.find(({ id }) => id === tab)?.name}</Text> : brand}
         <Text style={[s.small, { textAlign: 'right', flexShrink: 1 }]}>{formatDay(today)}</Text>
       </View>
       <PageScroll key={tab === 'journal' ? journalKind : tab}>
@@ -433,25 +454,31 @@ function AppContent() {
           <IconButton label="Sulge teade" icon="close" onPress={() => setNotice('')} />
         </View>}
         {tab === 'today' && <>
-          <Text accessibilityRole="header" style={s.heading}>{fullDay(today)}</Text>
-          {place ? <WeatherCard place={place} currentDay={today} selectDay={openDay} choosePlace={() => setChoosingPlace(true)} weather={weather} /> : <ActivityIndicator color={color.green} />}
-          <View style={s.section}>
-            <Text accessibilityRole="header" style={s.subheading}>Mida täna külvata või istutada?</Text>
-            <Choice value={todayFilter} options={todayFilters} onChange={setTodayFilter} />
-            {activeCrops.length ? <View style={s.card}>{activeCrops.map((item) => <CropRow key={item.id} crop={item}
-              detail={`${METHOD[item.method]}${recommended(withSowingPreference(item), today) ? ' · kuu järgi soovitatud' : ''}`} onPress={() => openDay(today, item)} />)}</View>
-              : <Text style={s.small}>Täna ei ole valitud tööde aeg.</Text>}
-            {activeCrops.length === 0 && <>
-              <Text accessibilityRole="header" style={s.subheading}>Järgmised külvi- ja istutustööd</Text>
-              <View style={s.card}>{upcoming.slice(0, 3).map(({ crop: item, start }) => <CropRow key={item.id} crop={item}
-                detail={`${formatDay(start)} · ${METHOD[item.method]}`} onPress={() => openDay(start, item)} />)}</View>
-            </>}
+          <Text accessibilityRole="header" style={s.heading}>{Platform.OS === 'web' ? 'Täna aias' : fullDay(today)}</Text>
+          <View style={wideWeb ? s.webDashboard : s.section}>
+            <View style={wideWeb && s.webDashboardWeather}>
+              {place ? <WeatherCard place={place} currentDay={today} selectDay={openDay} choosePlace={() => setChoosingPlace(true)} weather={weather} /> : <ActivityIndicator color={color.green} />}
+            </View>
+            <View style={wideWeb ? [s.card, s.webDashboardTasks] : s.section}>
+              <Text accessibilityRole="header" style={s.subheading}>Mida täna külvata või istutada?</Text>
+              <Choice value={todayFilter} options={todayFilters} onChange={setTodayFilter} />
+              {activeCrops.length ? <View style={wideWeb ? s.stack : s.card}>{activeCrops.map((item) => <CropRow key={item.id} crop={item}
+                detail={`${METHOD[item.method]}${recommended(withSowingPreference(item), today) ? ' · kuu järgi soovitatud' : ''}`} onPress={() => openDay(today, item)} />)}</View>
+                : <Text style={s.small}>Täna ei ole valitud tööde aeg.</Text>}
+              {activeCrops.length === 0 && <>
+                <Text accessibilityRole="header" style={s.subheading}>Järgmised külvi- ja istutustööd</Text>
+                <View style={wideWeb ? s.stack : s.card}>{upcoming.slice(0, 3).map(({ crop: item, start }) => <CropRow key={item.id} crop={item}
+                  detail={`${formatDay(start)} · ${METHOD[item.method]}`} onPress={() => openDay(start, item)} />)}</View>
+              </>}
+            </View>
           </View>
           <Source url={WEATHER_SOURCE} title="Ilmaandmed: Open-Meteo" />
         </>}
         {tab === 'calendar' && <>
           <View style={s.between}>
-            <Text accessibilityRole="header" style={[s.heading, s.grow]}>Külvikalender</Text>
+            <Text accessibilityRole="header" style={[s.heading, s.grow, Platform.OS === 'web' && !wideWeb && s.webCompactHeading]}>
+              Külvikalender
+            </Text>
             <Button title="Täna" onPress={() => setDay(today)} />
           </View>
           {cropPicker}
@@ -612,17 +639,7 @@ function AppContent() {
           })}
         </>}
       </PageScroll>
-      <View style={s.nav}>
-        {tabs.map(({ id, name, icon }) => <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: tab === id }}
-          onPress={() => {
-            setPlantingDay(undefined);
-            if (id === 'journal') openJournal();
-            else setTab(id);
-          }} style={s.navItem}>
-          <View style={[s.navIcon, tab === id && s.navActive]}><Ionicons name={icon as Icon} size={20} color={color.green} /></View>
-          <Text style={[s.navText, tab === id && s.navTextActive]}>{name}</Text>
-        </Pressable>)}
-      </View>
+      {!wideWeb && navigation}
       <Modal visible={detailDay !== undefined} transparent onRequestClose={dismissDayDetails}
         onShow={() => focusControl(closeDetails.current)}>
         {detailDay && <View style={s.overlay}>
@@ -653,7 +670,7 @@ function PageScroll({ children }: { children: ReactNode }) {
       'aria-label': 'Kuukülvi sisu',
       tabIndex: 0,
       style: { flex: '1 1 0', minHeight: 0, overflowY: 'auto', overflowX: 'hidden' },
-    }, <View style={s.page}>{children}</View>);
+    }, <View style={[s.page, s.webPage]}>{children}</View>);
   }
 
   return <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
