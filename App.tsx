@@ -16,6 +16,7 @@ import {
 import { Button, Choice, EntryEditor, IconButton, PlacePicker, Source, WeatherDay, degrees, weatherIcon, type EditorRequest, type Icon } from './src/components';
 import { emptyGarden, growingSiteFor, plantingTasks, regionalSowingFit, taskLabels, type Garden } from './src/garden';
 import type { Entry } from './src/journal';
+import { readJournal, removeJournalEntry, saveJournalEntry, subscribeJournal } from './src/journalStorage';
 import { enableReminders, syncReminders } from './src/reminders';
 import { read, write } from './src/storage';
 import { color, s } from './src/theme';
@@ -238,6 +239,7 @@ function AppContent() {
   const [deleting, setDeleting] = useState<string>();
   const saving = useRef(false);
   const latestEntries = useRef<Entry[]>([]);
+  const journalReadVersion = useRef(0);
   const latestGarden = useRef(emptyGarden);
   const savingGarden = useRef(false);
   const reminderQueue = useRef<Promise<void>>(Promise.resolve());
@@ -256,12 +258,21 @@ function AppContent() {
 
   useEffect(() => {
     let active = true;
-    void read<Entry[]>('journal').then((journal) => {
-      if (!active) return;
-      latestEntries.current = journal ?? [];
-      setEntries(latestEntries.current);
-      setReady(true);
-    }).catch(() => { if (active) setNotice('Külvipäevikut ei õnnestunud avada. Proovi äpp uuesti käivitada.'); });
+    function refreshJournal() {
+      const version = ++journalReadVersion.current;
+      void readJournal().then((journal) => {
+        if (!active || version !== journalReadVersion.current) return;
+        latestEntries.current = journal;
+        setEntries(journal);
+        setReady(true);
+      }).catch(() => {
+        if (active && version === journalReadVersion.current) {
+          setNotice('Külvipäevikut ei õnnestunud avada. Proovi äpp uuesti käivitada.');
+        }
+      });
+    }
+    const unsubscribeJournal = subscribeJournal(refreshJournal);
+    refreshJournal();
     void read<Garden>('garden').then((saved) => {
       if (!active) return;
       latestGarden.current = saved ?? emptyGarden;
@@ -269,7 +280,7 @@ function AppContent() {
       setGardenReady(true);
     }).catch(() => { if (active) setNotice('Aiaplaani ei õnnestunud avada. Proovi äpp uuesti käivitada.'); });
     void read<Place>('place').catch(() => null).then((saved) => { if (active) setPlace(saved ?? DEFAULT_PLACE); });
-    return () => { active = false; };
+    return () => { active = false; unsubscribeJournal(); };
   }, []);
 
   useEffect(() => {
@@ -315,8 +326,8 @@ function AppContent() {
     setTab('garden');
   }
 
-  async function persistJournal(next: Entry[]) {
-    await write('journal', next);
+  function applyJournal(next: Entry[]) {
+    journalReadVersion.current += 1;
     latestEntries.current = next;
     setEntries(next);
   }
@@ -352,7 +363,7 @@ function AppContent() {
         }
       }
       const entry: Entry = { ...value, id: existingId ?? Crypto.randomUUID() };
-      await persistJournal([...latestEntries.current.filter(({ id }) => id !== entry.id), entry]);
+      applyJournal(await saveJournalEntry(entry));
       await sync().catch(() => { message = 'Kirje salvestatud. Meeldetuletuste uuendamine ebaõnnestus.'; });
       setNotice(message);
       setEditor(undefined);
@@ -370,7 +381,7 @@ function AppContent() {
     if (saving.current) return;
     saving.current = true;
     try {
-      await persistJournal(latestEntries.current.filter((entry) => entry.id !== id));
+      applyJournal(await removeJournalEntry(id));
       setDeleting(undefined);
       let message = 'Kirje kustutatud.';
       await sync().catch(() => { message = 'Kirje kustutatud. Meeldetuletust ei õnnestunud tühistada.'; });
