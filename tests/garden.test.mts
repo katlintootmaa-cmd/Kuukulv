@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CROPS } from '../src/calendar.ts';
-import { forecastFit, forecastWindows, plantProfile, plantingTasks, rotationConflicts, type CustomCrop } from '../src/garden.ts';
+import { forecastFit, forecastWindows, plantProfile, plantingTasks, regionalSowingFit, rotationConflicts, type CustomCrop } from '../src/garden.ts';
 import type { ForecastDay } from '../src/weather.ts';
 
 const radish = CROPS[0];
@@ -22,6 +22,24 @@ test('temperature windows stay within the crop season and split at cold or incom
   assert.equal(forecastFit(radish, forecast[1], 'greenhouse', 4), 'suitable');
   assert.equal(forecastFit(custom, forecast[2], 'outdoor', 5), 'cold');
   assert.equal(forecastFit(radish, forecast[3], 'outdoor', 5), 'unknown');
+});
+
+test('regional sowing requires the season and suitable local conditions for the same day', () => {
+  const spring = '2027-04-24';
+  const winter = '2027-12-02';
+  const mild = readings(spring, 4, 9);
+  assert.equal(regionalSowingFit(radish, spring, mild, 5), 'suitable');
+  assert.equal(regionalSowingFit(radish, spring, readings(spring, 1, 9), 5), 'cold');
+  assert.equal(regionalSowingFit(radish, spring, { ...mild, frost: true }, 5), 'cold');
+  assert.equal(regionalSowingFit(radish, spring, readings(spring, 4), 5), 'unknown');
+  assert.equal(regionalSowingFit(radish, spring, readings('2027-04-23', 4, 9), 5), 'unknown');
+  assert.equal(regionalSowingFit(radish, winter, readings(winter, 12, 12), 5), 'outside');
+  const greenhouseRadish = CROPS.find(({ id }) => id === 'redis-kasvuhoone')!;
+  assert.equal(regionalSowingFit(greenhouseRadish, spring, mild, 5), 'cold');
+  assert.equal(regionalSowingFit(greenhouseRadish, spring, mild, 4), 'suitable');
+  const indoorTomato = CROPS.find(({ id }) => id === 'tomat')!;
+  assert.equal(regionalSowingFit(indoorTomato, '2027-03-15', undefined, 5), 'suitable');
+  assert.equal(regionalSowingFit(indoorTomato, winter, undefined, 5), 'outside');
 });
 
 test('rotation compares crop families within two seasons in the same named bed', () => {

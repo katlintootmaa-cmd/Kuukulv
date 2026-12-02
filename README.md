@@ -68,6 +68,10 @@ Tüübikontrolli käivitab `npm run typecheck` ja testid käivitab `npm test`.
 
 ## Kuidas äpp töötab
 
+### Tänased külvi- ja istutustööd
+
+Vaade „Täna“ soovitab välitöid kultuuri tavapärase külvi- või istutusaja sees ja valitud asula prognoosi järgi. Avamaal arvestab äpp öökülmaohtu. Kasvuhoone puhul kasutab äpp seadistatud välisõhu külmapiiri ja õuemulla prognoosi. Toas ettekasvatamine lähtub kultuuri külviajast. Kui tänaseks sobivaid töid pole, kuvatakse prognoosiperioodi lähimad sobivad päevad, kui neid leidub.
+
 ### Külvikalender
 
 Kalender näitab valitud taime ja töö ajavahemikku koos allikaviitega. Otsekülvil, ettekasvatusel ja istutamisel on eraldi ajad. Päeva vaates on vajaduse korral ka märkus mulla temperatuuri või öökülma kohta. Sordist ja kohalikest oludest sõltuvad täpsemad tingimused on kirjas töö juures.

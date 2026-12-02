@@ -11,10 +11,10 @@ import { ForecastWindow, type ForecastSite } from './src/ForecastWindow';
 import { GardenView, GreenhouseForm } from './src/GardenView';
 import {
   CROPS, LUNAR_PERIOD_NAME, METHOD, PHASE_NAMES, TIME_ZONE, TRADITION, USNO, changeMonth, formatDay, inSeason, localDay,
-  calendarSeason, isPlanting, lunarPeriod, monthGrid, moonEvent, nextWindow, recommended, sowingWindow, sowingWindowCoverage, tallinnTime, upcomingLunarRanges, withSowingPeriod, type Crop, type Day, type LunarPeriod,
+  calendarSeason, isPlanting, lunarPeriod, monthGrid, moonEvent, recommended, sowingWindow, sowingWindowCoverage, tallinnTime, upcomingLunarRanges, withSowingPeriod, type Crop, type Day, type LunarPeriod,
 } from './src/calendar';
 import { Button, Choice, EntryEditor, IconButton, PlacePicker, Source, WeatherDay, degrees, weatherIcon, type EditorRequest, type Icon } from './src/components';
-import { emptyGarden, plantingTasks, taskLabels, type Garden } from './src/garden';
+import { emptyGarden, growingSiteFor, plantingTasks, regionalSowingFit, taskLabels, type Garden } from './src/garden';
 import type { Entry } from './src/journal';
 import { enableReminders, syncReminders } from './src/reminders';
 import { read, write } from './src/storage';
@@ -383,10 +383,17 @@ function AppContent() {
   }
 
   const todayCrops = crops.filter(({ method }) => todayFilter === 'all' || method === todayFilter);
-  const activeCrops = todayCrops.filter((item) => inSeason(item, today));
+  const forecastDays = weather.forecast?.days ?? [];
+  const todayForecast = forecastDays.find((item) => item.day === today);
+  const todayFits = todayCrops.map((item) => ({ crop: item, fit: regionalSowingFit(item, today, todayForecast, garden.greenhouseMin) }));
+  const activeCrops = todayFits.filter(({ fit }) => fit === 'suitable').map(({ crop: item }) => item);
+  const missingConditions = todayFits.some(({ fit }) => fit === 'unknown');
+  const nextSuitable = activeCrops.length ? [] : todayCrops.flatMap((item) => {
+    const next = forecastDays.find((forecast) => forecast.day > today &&
+      regionalSowingFit(item, forecast.day, forecast, garden.greenhouseMin) === 'suitable');
+    return next ? [{ crop: item, start: next.day }] : [];
+  }).sort((left, right) => left.start.localeCompare(right.start)).slice(0, 3);
   const cropsForDay = cropMatches.filter((item) => inSeason(item, day));
-  const upcoming = todayCrops.map((item) => ({ crop: item, start: nextWindow(item, today).start }))
-    .sort((a, b) => a.start.localeCompare(b.start));
   const selectedWeather = weather.forecast?.days.find((item) => item.day === day && day >= today);
   const calendarYear = day.slice(0, 4);
   const season = tab === 'calendar' ? calendarSeason(crop, calendarYear, today) : undefined;
@@ -396,8 +403,7 @@ function AppContent() {
   const dayLabel = planting ? 'istutuspäev' : 'külvipäev';
   const phasePeriod: LunarPeriod = phaseOverride?.cropId === crop.id ? phaseOverride.period : crop.lunar ?? 'waxing';
   const phaseRanges = tab === 'calendar' && calendarView === 'phase' ? upcomingLunarRanges(crop, phasePeriod, today) : undefined;
-  const defaultSite: ForecastSite = crop.method === 'indoors' ? 'indoors'
-    : crop.method === 'greenhouse-sow' || crop.method === 'greenhouse-plant' ? 'greenhouse' : 'outdoor';
+  const defaultSite = growingSiteFor(crop);
   const forecastSite = siteOverride?.cropId === crop.id ? siteOverride.site : defaultSite;
   const dayEntries = entries.filter((entry) => entry.day <= day && (entry.end ?? entry.day) >= day);
   const dayTasks = garden.plantings.flatMap((planting) => {
@@ -462,15 +468,27 @@ function AppContent() {
             </View>
             <View style={wideWeb ? [s.card, s.webDashboardTasks] : s.section}>
               <Text accessibilityRole="header" style={s.subheading}>Mida täna külvata või istutada?</Text>
+              {place && <Text style={s.small}>{place.name} · {weather.error && weather.forecast ? 'viimati laaditud prognoos' : 'kohalik prognoos'}</Text>}
               <Choice value={todayFilter} options={todayFilters} onChange={setTodayFilter} />
               {activeCrops.length ? <View style={wideWeb ? s.stack : s.card}>{activeCrops.map((item) => <CropRow key={item.id} crop={item}
-                detail={`${METHOD[item.method]}${recommended(withSowingPreference(item), today) ? ' · kuu järgi soovitatud' : ''}`} onPress={() => openDay(today, item)} />)}</View>
-                : <Text style={s.small}>Täna ei ole valitud tööde aeg.</Text>}
-              {activeCrops.length === 0 && <>
-                <Text accessibilityRole="header" style={s.subheading}>Järgmised külvi- ja istutustööd</Text>
-                <View style={wideWeb ? s.stack : s.card}>{upcoming.slice(0, 3).map(({ crop: item, start }) => <CropRow key={item.id} crop={item}
+                detail={`${METHOD[item.method]}${item.method === 'indoors' ? ' · külviaja järgi' : ''}${recommended(withSowingPreference(item), today) ? ' · kuu järgi soovitatud' : ''}`}
+                onPress={() => openDay(today, item)} />)}</View>
+                : <Text style={s.body}>{todayFits.every(({ fit }) => fit === 'outside')
+                  ? 'Täna jääb valitud tööde tavapärasest külvi- või istutusajast välja.'
+                  : missingConditions ? 'Tänaseid sobivaid töid ei saanud kinnitada.'
+                    : 'Tänase prognoosi järgi on valitud töödeks liiga jahe.'}</Text>}
+              {missingConditions && <Text accessibilityLiveRegion="polite" style={s.small}>{weather.loading
+                ? 'Kontrollin kohalikke õhu- ja mullatemperatuure…'
+                : 'Kõigi välitööde hindamiseks pole kohalikke õhu- ja mullaandmeid.'}</Text>}
+              {nextSuitable.length > 0 && <>
+                <Text accessibilityRole="header" style={s.subheading}>Lähimad sobivad päevad</Text>
+                <View style={wideWeb ? s.stack : s.card}>{nextSuitable.map(({ crop: item, start }) => <CropRow key={item.id} crop={item}
                   detail={`${formatDay(start)} · ${METHOD[item.method]}`} onPress={() => openDay(start, item)} />)}</View>
               </>}
+              {(activeCrops.some((item) => growingSiteFor(item) === 'greenhouse') ||
+                nextSuitable.some(({ crop: item }) => growingSiteFor(item) === 'greenhouse')) &&
+                <Text style={s.small}>Kasvuhoone soovituse puhul kontrolli tegelikku temperatuuri kohapeal.</Text>}
+              {activeCrops.length === 0 && nextSuitable.length === 0 && <Button title="Vaata külvikalendrit" onPress={() => openDay(today)} />}
             </View>
           </View>
           <Source url={WEATHER_SOURCE} title="Ilmaandmed: Open-Meteo" />

@@ -14,6 +14,11 @@ export const plantFamilies = {
 export type PlantFamily = keyof typeof plantFamilies;
 export type PlantPart = 'root' | 'leaf' | 'flower' | 'fruit';
 export type GrowingSite = 'outdoor' | 'greenhouse';
+
+export function growingSiteFor({ method }: Crop): GrowingSite | 'indoors' {
+  if (method === 'indoors') return 'indoors';
+  return method === 'greenhouse-sow' || method === 'greenhouse-plant' ? 'greenhouse' : 'outdoor';
+}
 export type PlantProfile = {
   family: PlantFamily; part: PlantPart; minAir: number; minSoil: number;
   spacing: number; rowSpacing: number; harvestAfter: number; thinAfter?: number; feedAfter: number;
@@ -56,6 +61,15 @@ export function forecastFit(crop: Crop, day: ForecastDay | undefined, site: Grow
   const profile = plantProfile(crop);
   const airMin = site === 'greenhouse' ? greenhouseMin : profile.minAir;
   return day.low >= airMin && day.soilTemperature >= profile.minSoil ? 'suitable' : 'cold';
+}
+
+export function regionalSowingFit(crop: Crop, day: Day, weather: ForecastDay | undefined, greenhouseMin: number) {
+  if (!inSeason(crop, day)) return 'outside';
+  const site = growingSiteFor(crop);
+  if (site === 'indoors') return 'suitable';
+  if (weather?.day !== day) return 'unknown';
+  if (site === 'outdoor' && weather.frost) return 'cold';
+  return forecastFit(crop, weather, site, greenhouseMin);
 }
 
 export function forecastWindows(crop: Crop, days: ForecastDay[], from: Day, site: GrowingSite, greenhouseMin: number) {
