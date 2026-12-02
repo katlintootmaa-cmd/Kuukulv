@@ -98,7 +98,7 @@ Seitsme päeva prognoosist moodustatakse tavapärase külviakna sees järjestiku
 
 ### Aed
 
-Kasutaja saab lisada oma kultuuri koos külvihooaja, istutusvahede, lävendite, taimesugukonna ja hooldustööde ajastusega. Peenra ajalugu arvestab sama taimesugukonna istutusi kahe aasta kaugusel. Istutuse või otsekülvi kuupäevast tekivad kastmise, vajaduse korral harvendamise, väetamise ja saagiküpsuse kontrollid, mille saab tehtuks märkida. [RHS-i külvikorra juhis](https://www.rhs.org.uk/vegetables/crop-rotation) · [RHS-i istutusvahed](https://www.rhs.org.uk/education-learning/school-gardening/resources/food-growing/vegetable-crop-planner)
+Kasutaja saab lisada oma kultuuri koos külvihooaja, istutusvahede, lävendite, taimesugukonna ja hooldustööde ajastusega. Peenra ajalugu arvestab sama taimesugukonna istutusi kahe aasta kaugusel. Istutuse või otsekülvi kuupäevast tekivad hoolduskontrollid, mille saab tehtuks märkida. Rakendus pakub kastmisvajaduse kontrolli avamaal iga 7 päeva järel ning siseruumis ja kasvuhoones iga 3 päeva järel. Esimene väetamisvajaduse kontroll sõltub kultuurist ning järgmised on 14 päeva tagant. Korduvad kontrollid lõppevad saagiküpsuse kontrolli ajaks. Kuupäevad on orienteeruvad. Palava ilmaga ja pottides tasub niiskust kontrollida sagedamini. [RHS-i kastmisjuhis](https://www.rhs.org.uk/vegetables/watering) · [RHS-i potitaimede kastmisjuhis](https://www.rhs.org.uk/container-gardening/how-to-water-containers) · [RHS-i külvikorra juhis](https://www.rhs.org.uk/vegetables/crop-rotation) · [RHS-i istutusvahed](https://www.rhs.org.uk/education-learning/school-gardening/resources/food-growing/vegetable-crop-planner)
 
 ### Kuupäevad
 
