@@ -219,7 +219,7 @@ function AppContent() {
   const nextDayTrigger = useRef<PressableHandle>(null);
   const closeDetails = useRef<PressableHandle>(null);
   const [selectedCrop, setCrop] = useState(CROPS[0]);
-  const [calendarFilters, setCalendarFilters] = useState(allCropFilters);
+  const [cropFilters, setCropFilters] = useState(allCropFilters);
   const [todayFilter, setTodayFilter] = useState('all');
   const [sowingPreference, setSowingPreference] = useState<SowingPreference>('default');
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -241,9 +241,9 @@ function AppContent() {
   const reminderQueue = useRef<Promise<void>>(Promise.resolve());
   const weather = useWeather(place);
   const crops = [...CROPS, ...garden.crops];
-  const calendarMatches = crops.filter((item) => matchesCropFilters(item, calendarFilters));
-  const calendarCrop = calendarMatches.find(({ id }) => id === selectedCrop.id) ?? calendarMatches[0];
-  const crop = withSowingPreference(tab === 'calendar' && calendarCrop ? calendarCrop : selectedCrop);
+  const cropMatches = crops.filter((item) => matchesCropFilters(item, cropFilters));
+  const filteredCrop = cropMatches.find(({ id }) => id === selectedCrop.id) ?? cropMatches[0];
+  const crop = withSowingPreference(tab === 'calendar' && filteredCrop ? filteredCrop : selectedCrop);
 
   const sync = useCallback(() => {
     const next = reminderQueue.current.catch(() => undefined)
@@ -285,7 +285,7 @@ function AppContent() {
   function openDay(date: Day, selectedCrop?: Crop) {
     if (selectedCrop) {
       setCrop(selectedCrop);
-      if (!matchesCropFilters(selectedCrop, calendarFilters)) setCalendarFilters(allCropFilters);
+      if (!matchesCropFilters(selectedCrop, cropFilters)) setCropFilters(allCropFilters);
     }
     setCalendarView('calendar');
     setDay(date);
@@ -381,7 +381,7 @@ function AppContent() {
 
   const todayCrops = crops.filter(({ method }) => todayFilter === 'all' || method === todayFilter);
   const activeCrops = todayCrops.filter((item) => inSeason(item, today));
-  const cropsForDay = calendarMatches.filter((item) => inSeason(item, day));
+  const cropsForDay = cropMatches.filter((item) => inSeason(item, day));
   const upcoming = todayCrops.map((item) => ({ crop: item, start: nextWindow(item, today).start }))
     .sort((a, b) => a.start.localeCompare(b.start));
   const selectedWeather = weather.forecast?.days.find((item) => item.day === day && day >= today);
@@ -409,6 +409,14 @@ function AppContent() {
     setDetailDay(undefined);
     requestAnimationFrame(() => focusControl(detailsTrigger.current));
   }
+
+  const cropPicker = <>
+    <CropPicker crop={filteredCrop ?? selectedCrop} crops={crops} matches={cropMatches} filters={cropFilters}
+      setFilters={setCropFilters} select={setCrop} />
+    {!filteredCrop && <Text accessibilityLiveRegion="polite" style={s.body}>
+      Valitud filtritele ei vasta ükski kultuuri variant.
+    </Text>}
+  </>;
 
   return <SafeAreaView style={[s.safe, Platform.OS === 'web' && s.webScrollRegion]}>
     <View style={[s.shell, Platform.OS === 'web' && s.webScrollRegion]}>
@@ -448,13 +456,9 @@ function AppContent() {
             <Text accessibilityRole="header" style={[s.heading, s.grow]}>Külvikalender</Text>
             <Button title="Täna" onPress={() => setDay(today)} />
           </View>
-          <CropPicker crop={crop} crops={crops} matches={calendarMatches} filters={calendarFilters}
-            setFilters={setCalendarFilters} select={setCrop} />
-          {calendarMatches.length === 0 && <Text accessibilityLiveRegion="polite" style={s.body}>
-            Valitud filtritele ei vasta ükski külvi- ega istutusaeg.
-          </Text>}
+          {cropPicker}
         </>}
-        {tab === 'calendar' && calendarCrop && season && <>
+        {tab === 'calendar' && filteredCrop && season && <>
           <View style={s.card}>
             <Text accessibilityRole="header" style={s.subheading}>{crop.name} · {METHOD[crop.method]}</Text>
             {!planting && crop.lunar && <>
@@ -563,8 +567,10 @@ function AppContent() {
             <Button title="Ava aed" onPress={() => { setPlantingDay(undefined); setTab('garden'); }} />
           </View>}
         </>}
-        {tab === 'care' && <CareView crop={selectedCrop} crops={crops} setCrop={setCrop}
-          day={day} today={today} selectDay={setDay} openCalendar={() => setTab('calendar')} />}
+        {tab === 'care' && <CareView crop={filteredCrop}
+          day={day} today={today} selectDay={setDay} openCalendar={() => setTab('calendar')}>
+          {cropPicker}
+        </CareView>}
         {tab === 'garden' && <GardenView crops={crops} crop={crop} selectCrop={setCrop} garden={garden} ready={gardenReady} today={today}
           save={saveGarden} openGreenhouse={() => setGreenhouseEditor(true)} initialDay={plantingDay} />}
         {tab === 'journal' && <>

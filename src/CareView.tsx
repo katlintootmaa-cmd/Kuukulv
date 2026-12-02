@@ -1,17 +1,17 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { addDays, cropChoice, formatDay, parseDayInput, type Crop, type Day } from './calendar';
+import { addDays, formatDay, parseDayInput, type Crop, type Day } from './calendar';
 import { CARE, CARE_RESEARCH, CARE_TASKS, CARE_TRADITION, TOMATO_TOPPING, careMoonDays, nextFeedingRange, type CareTask } from './care';
 import { Button, Choice, IconButton, Source } from './components';
 import { color, s } from './theme';
 
-export function CareView({ crop, crops, setCrop, day, today, selectDay, openCalendar }: {
-  crop: Crop; crops: Crop[]; setCrop: (crop: Crop) => void; day: Day; today: Day; selectDay: (day: Day) => void; openCalendar: () => void;
+export function CareView({ crop, children, day, today, selectDay, openCalendar }: {
+  crop?: Crop; children: ReactNode; day: Day; today: Day; selectDay: (day: Day) => void; openCalendar: () => void;
 }) {
   return <>
     <Text accessibilityRole="header" style={s.heading}>Taimehooldus</Text>
-    <Choice value={crop.id} options={crops.map(cropChoice)} onChange={(id) => setCrop(crops.find((item) => item.id === id) ?? crop)} />
-    <CareGuide key={crop.id} crop={crop} day={day} today={today} selectDay={selectDay} openCalendar={openCalendar} />
+    {children}
+    {crop && <CareGuide key={crop.id} crop={crop} day={day} today={today} selectDay={selectDay} openCalendar={openCalendar} />}
   </>;
 }
 

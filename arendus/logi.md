@@ -9,6 +9,7 @@
 - Asendasin kalendri kultuuri- ja töövariandi nupud kolme seotud rippmenüüga (kultuur, kasvukoht ja töö). Uuendasin README-d ja projektiplaani. Tüübikontroll, kõik 27 testi ja Androidi ning veebi eksport ilma Hermese baitkoodita läbisid. Menüüde kasutuskatse brauseris ja Androidis jäi ootele. Sobivat GitHubi issue't ei leidnud ning uue loomise lükkas integratsioon tagasi (HTTP 403). GitHubi käsurea konto tunnus oli kehtetu.
 - Muutsin kalendri kultuuri, kasvukoha ja töö filtrid valikuliseks. Päeva tööd vastavad valitud filtritele ning mitme vaste korral saab valida kalendris vaadatava variandi. Tüübikontroll, kõik 27 testi ning Androidi ja veebi eksport ilma Hermese baitkoodita läbisid. Brauseris ja Androidi seadmel menüüsid ei proovinud. Uue GitHubi issue loomine tagastas HTTP 403.
 - Piirasin veebivaate kerimisala brauseriakna kõrgusega ja lubasin veebis kerimisriba. Muudatus puudutab rakenduse põhivaateid. Tüübikontroll, kõik 27 testi ja veebi eksport läbisid. Chrome'i peata režiim ei lõpetanud isegi tühja lehe kontrolli, seega brauseris kerimine jäi kontrollimata. GitHubi veateate loomine tagastas HTTP 403.
+- Võtsin Hoolduse vaates kasutusele kalendriga ühised kultuuri, kasvukoha ja töö filtrid. Valitud variant määrab hooldusjuhise. Tüübikontroll, 27 testi ja Androidi ning veebi eksport ilma Hermese baitkoodita läbisid. Menüüde kasutuskatse jäi ootele. GitHubi issue loomine tagastas HTTP 403.
 
 ## 2026-11-29
 
