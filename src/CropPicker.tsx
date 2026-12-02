@@ -15,6 +15,7 @@ const choices = {
 const builtInIds = new Set(CROPS.map(({ id }) => id));
 const cropKey = (crop: Crop) => builtInIds.has(crop.id) ? crop.name : crop.id;
 const cropName = (crop: Crop) => builtInIds.has(crop.id) ? crop.name : `${crop.name} (oma kultuur)`;
+const alphabetical = new Intl.Collator('et');
 
 export const allCropFilters = { culture: '', place: '', work: '' };
 export type CropFilters = typeof allCropFilters;
@@ -45,7 +46,9 @@ export function CropPicker({ crop, crops, matches, filters, setFilters, select }
         <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color={color.text} />
       </Pressable>
       {expanded && <ScrollView nestedScrollEnabled style={{ maxHeight: 220 }} contentContainerStyle={s.stack}>
-        {options.map(([id, text]) => <Pressable key={id} accessibilityRole="button"
+        {[...options].sort(([leftId, left], [rightId, right]) =>
+          Number(Boolean(leftId)) - Number(Boolean(rightId)) || alphabetical.compare(left, right),
+        ).map(([id, text]) => <Pressable key={id} accessibilityRole="button"
           accessibilityState={{ selected: id === selectedId }}
           style={[s.button, id === selectedId && s.selected]}
           onPress={() => { change(id); setOpen(undefined); }}>
