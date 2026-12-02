@@ -310,6 +310,7 @@ function AppContent() {
 
   function openPlanting(date: Day, plant: Crop) {
     setCrop(plant);
+    if (!matchesCropFilters(plant, cropFilters)) setCropFilters(allCropFilters);
     setPlantingDay(date);
     setTab('garden');
   }
@@ -596,8 +597,10 @@ function AppContent() {
           day={day} today={today} selectDay={setDay} openCalendar={() => setTab('calendar')}>
           {cropPicker}
         </CareView>}
-        {tab === 'garden' && <GardenView crops={crops} crop={crop} selectCrop={setCrop} garden={garden} ready={gardenReady} today={today}
-          save={saveGarden} openGreenhouse={() => setGreenhouseEditor(true)} initialDay={plantingDay} />}
+        {tab === 'garden' && <GardenView crops={crops} crop={filteredCrop} garden={garden} ready={gardenReady} today={today}
+          save={saveGarden} openGreenhouse={() => setGreenhouseEditor(true)} initialDay={plantingDay}>
+          {cropPicker}
+        </GardenView>}
         {tab === 'journal' && <>
           <Text accessibilityRole="header" style={s.heading}>Külvipäevik</Text>
           <View accessibilityRole="tablist" accessibilityLabel="Külvipäeviku vaated" style={s.wrap}>

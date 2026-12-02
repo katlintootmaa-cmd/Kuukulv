@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import * as Crypto from 'expo-crypto';
 import { Text, TextInput, View } from 'react-native';
 import { formatDay, parseDayInput, validDay, type Crop, type Day, type Method } from './calendar';
@@ -185,8 +185,8 @@ function PlantingForm({ crops, garden, initialCrop, today, existing, save, close
   </Sheet>;
 }
 
-export function GardenView({ crops, crop, selectCrop, garden, ready, today, save, openGreenhouse, initialDay }: {
-  crops: Crop[]; crop: Crop; selectCrop: (crop: Crop) => void; garden: Garden; ready: boolean; today: Day;
+export function GardenView({ crops, crop, children, garden, ready, today, save, openGreenhouse, initialDay }: {
+  crops: Crop[]; crop?: Crop; children: ReactNode; garden: Garden; ready: boolean; today: Day;
   save: SaveGarden; openGreenhouse: () => void; initialDay?: Day;
 }) {
   const [addingCrop, setAddingCrop] = useState(false);
@@ -194,8 +194,8 @@ export function GardenView({ crops, crop, selectCrop, garden, ready, today, save
   const [active, setActive] = useState<string>();
   const [deleting, setDeleting] = useState<string>();
   const [error, setError] = useState('');
-  const profile = plantProfile(crop);
-  const neighbors = neighborAdvice(crop);
+  const profile = crop && plantProfile(crop);
+  const neighbors = crop && neighborAdvice(crop);
   const plantings = [...garden.plantings].sort((left, right) => right.day.localeCompare(left.day));
 
   async function change(changeGarden: (current: Garden) => Garden) {
@@ -209,19 +209,20 @@ export function GardenView({ crops, crop, selectCrop, garden, ready, today, save
 
   return <>
     <Text accessibilityRole="header" style={s.heading}>Minu aed</Text>
+    {children}
     <View style={s.card}>
       <Text accessibilityRole="header" style={s.subheading}>Kultuurid</Text>
-      <Choice value={crop.id} options={crops.map(({ id, name }) => [id, name] as const)}
-        onChange={(id) => { const selected = crops.find((item) => item.id === id); if (selected) selectCrop(selected); }} />
-      <Text style={s.strong}>{crop.name} · {plantFamilies[profile.family]}</Text>
-      <Text style={s.body}>Taimede vahe reas {profile.spacing} cm · ridade vahe {profile.rowSpacing} cm.</Text>
-      <Text style={s.small}>Vahed on orienteeruvad. Arvesta sordi ja seemnepakil toodud juhistega.</Text>
-      {neighbors.suitable && <Text style={s.body}>Sobib naabriks · {neighbors.suitable}</Text>}
-      {neighbors.unsuitable && <Text style={s.body}>Väldi samas peenras · {neighbors.unsuitable}</Text>}
-      {!neighbors.suitable && !neighbors.unsuitable && <Text style={s.small}>Selle kultuuri kohta puuduvad naabertaimede soovitused.</Text>}
-      {!crop.profile && <View style={s.wrap}><Source url={SPACING_SOURCE} title="RHS-i istutusvahed" />
-        <Source url={COMPANION_SOURCE} title="Naabertaimed" /><Source url={CAUTION_SOURCE} title="Mittesobivad naabrid" />
-      </View>}
+      {crop && profile && neighbors && <>
+        <Text style={s.strong}>{crop.name} · {plantFamilies[profile.family]}</Text>
+        <Text style={s.body}>Taimede vahe reas {profile.spacing} cm · ridade vahe {profile.rowSpacing} cm.</Text>
+        <Text style={s.small}>Vahed on orienteeruvad. Arvesta sordi ja seemnepakil toodud juhistega.</Text>
+        {neighbors.suitable && <Text style={s.body}>Sobib naabriks · {neighbors.suitable}</Text>}
+        {neighbors.unsuitable && <Text style={s.body}>Väldi samas peenras · {neighbors.unsuitable}</Text>}
+        {!neighbors.suitable && !neighbors.unsuitable && <Text style={s.small}>Selle kultuuri kohta puuduvad naabertaimede soovitused.</Text>}
+        {!crop.profile && <View style={s.wrap}><Source url={SPACING_SOURCE} title="RHS-i istutusvahed" />
+          <Source url={COMPANION_SOURCE} title="Naabertaimed" /><Source url={CAUTION_SOURCE} title="Mittesobivad naabrid" />
+        </View>}
+      </>}
       <Button title="Lisa oma kultuur" icon="add-outline" disabled={!ready} onPress={() => setAddingCrop(true)} />
     </View>
     <View style={s.card}>
@@ -273,7 +274,7 @@ export function GardenView({ crops, crop, selectCrop, garden, ready, today, save
         </>}
       </View>;
     })}
-    {editor && <PlantingForm crops={crops} initialCrop={crop} garden={garden} today={editor.day ?? today}
+    {editor && <PlantingForm crops={crops} initialCrop={crop ?? crops[0]} garden={garden} today={editor.day ?? today}
       existing={editor.existing} save={save} close={() => setEditor(undefined)} />}
     {addingCrop && <CropForm crops={crops} save={save} close={() => setAddingCrop(false)} />}
   </>;
