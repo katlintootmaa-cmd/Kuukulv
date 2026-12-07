@@ -39,7 +39,7 @@ Kuukülv on Expo ja React Native'iga tehtud eestikeelne külvikalender Androidil
 
 ## GitHubi töövoog
 
-- Enne äpi muutmist loo GitHubi issue, mis selgitab muudatust ja selle vajadust. Lisa kontrollitavate vastuvõtukriteeriumide kontrollnimekiri. Funktsiooni ja muu töö pealkiri on kujul `<Rollina> soovin <funktsiooni>, et <kasu>`, näiteks `Koduaednikuna soovin näha kolme järgmist sobivat vahemikku, et külvi planeerida`.
+- Enne äpi muutmist loo GitHubi issue, mis selgitab muudatust ja selle vajadust. Lisa kontrollitavad vastuvõtukriteeriumid. Sõnasta pealkiri lühidalt muudatuse järgi, näiteks „Kolme järgmise külvivahemiku kuvamine“. Töö lõpetamisel kirjelda lühidalt, mida muudeti ja kuidas tulemust kontrolliti.
 - Vea korral kasuta silti `bug` ja lühikest probleemi kirjeldavat pealkirja. Lisa:
   - **Kordamise sammud.**
   - **Oodatud käitumine.**
@@ -56,7 +56,7 @@ Kuukülv on Expo ja React Native'iga tehtud eestikeelne külvikalender Androidil
 
 | Agent | Ülesanne ja tulemus |
 | --- | --- |
-| [Tootedisainer](.codex/agents/tootedisainer.toml) | Kavandab vaated ja kasutajateekonnad. Sõnastab issue kasutajaloo ja vastuvõtukriteeriumid. Annab arendajale üle kasutajatekstid ja vaadete olekud. |
+| [Tootedisainer](.codex/agents/tootedisainer.toml) | Kavandab vaated ja kasutajateekonnad. Kirjeldab issue’s muudatust ja sõnastab vastuvõtukriteeriumid. Annab arendajale üle kasutajatekstid ja vaadete olekud. |
 | [Andmeanalüütik](.codex/agents/andmeanaluutik.toml) | Kontrollib külviaknaid, kuufaase ja pärimusreegleid. Annab üle allikad, andmed ja arvutuse kontrollnäited. Kirjutab andmevigade kohta `bug`-issue'd. |
 | [Mobiiliarendaja](.codex/agents/mobiiliarendaja.toml) | Rakendab issue'ga kokkulepitud muudatuse issue järgi nimetatud funktsiooniharus. Annab üle muudetud failid, kontrollide tulemused ja issue'le viitava commit'i. Merge'i ei tee. |
 | [Testija](.codex/agents/testija.toml) | Kontrollib muudatust sõltumatult issue vastuvõtukriteeriumide järgi. Annab üle leiud koos mõju, asukoha ja kordamise sammudega. |
